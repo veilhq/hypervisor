@@ -13,12 +13,13 @@ from .config import (
 )
 from .file_utils import (
     dir_label, nice_name, get_title, extract_dates, sort_date, display_date, pad2,
-    href_for, count_docs_under, get_dir_snippet,
+    href_for, count_docs_under, get_dir_snippet, posix_rel, under_prefix, norm_prefix,
     get_dir_status, get_dir_type, get_dir_tags, infer_app_group,
     compute_badges, format_badge_html, read_md, _extract_assignee_from_text,
     _extract_horizon_from_text,
 )
 from chips import render_chip
+import app_registry
 
 
 # ---------------------------------------------------------------------------
@@ -55,17 +56,16 @@ def collect_dir_contents(files, dir_prefix):
     is_external = dir_prefix == ".external"
     subdirs = set()
     doc_entries = []
-    prefix = PurePosixPath(dir_prefix) if dir_prefix else PurePosixPath(".")
+    prefix = norm_prefix(dir_prefix)
+    skip = len(prefix) + 1 if prefix else 0
 
     for rel in files:
-        p = PurePosixPath(str(rel).replace("\\", "/"))
-        # Must be inside this directory
-        try:
-            remainder = p.relative_to(prefix) if dir_prefix else p
-        except ValueError:
+        s = posix_rel(rel)
+        # Must be strictly inside this directory
+        if s == prefix or not under_prefix(s, prefix):
             continue
 
-        parts = remainder.parts
+        parts = tuple(s[skip:].split("/"))
         if len(parts) == 1:
             # Direct child document
             doc_entries.append((rel, nice_name(parts[0])))
@@ -182,17 +182,8 @@ def generate_home_content(files, build_stats=None, recent_paths=None):
     html.append('<span class="home-anchor-greeting" data-home-greeting></span>')
     # App icon row - each icon in a bordered box
     html.append('<div class="launcher-row">')
-    launcher_apps = [
-        ("hypervisor", "Hypervisor", None),
-        ("hyperagent", "Hyperagent", "launch_hyperagent"),
-        ("hypernote", "Hypernote", "launch_hypernote"),
-        ("hypereye", "HyperEye", "launch_hypereye"),
-        ("hyperbridge", "Hyperbridge", "launch_hyperbridge"),
-        ("hyperfield", "HyperField", "launch_dither_widget"),
-        ("hyperline", "Hyperline", "launch_hyperline"),
-        ("hypercycle", "Hypercycle", "launch_hypercycle"),
-        ("launchdev", "LaunchDev", "launch_dev"),
-    ]
+    launcher_apps = [(entry.id, entry.label, entry.launch_action) for entry in app_registry.apps()]
+    launcher_apps.append(("launchdev", "LaunchDev", "launch_dev"))
     # 0-based index drives the CSS stagger, so the row scales to any number of
     # tiles. Incrementing only for rendered tiles keeps the sequence gapless
     # when an icon is missing and its tile is skipped.

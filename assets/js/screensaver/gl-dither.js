@@ -53,7 +53,7 @@
         '    return vorCell(x, tm, k).x;',
         '}'
       ].join('\n');
-      var NEEDS_VORONOI = { seamfold: true, fracture: true };
+      var NEEDS_VORONOI = { seamfold: true, fracture: true, inkseam: true };
 
       // 3D gradient noise plus a Musgrave ridged multifractal; only compiled
       // for patterns that list it in NEEDS_NOISE.
@@ -106,6 +106,8 @@
       // flows without visible tiling.
 
       var PATTERN_MAIN = {};
+      // Optional per-pattern GLSL helper functions, emitted before main().
+      var PATTERN_HELPERS = {};
 
       PATTERN_MAIN.trig = [
         '    float cx = 0.5 + sin(t * 0.4) * 0.3;',
@@ -389,6 +391,238 @@
         '    float val = wall * falloff;'
       ].join('\n');
 
+      // Shared polar setup for the fold family: N-fold mirrored angle `a`
+      // (rescaled to six-fold texture width), 1/r tunnel `depth`, `falloff`.
+      function foldPrelude(wedges) {
+        return [
+        '    vec2 p = cellPos - 0.5;',
+        '    p.x *= u_resolution.x / u_resolution.y;',
+        '    float r = length(p);',
+        '    float a = atan(p.y, p.x);',
+        '    float wedges = ' + wedges.toFixed(1) + ';',
+        '    float seg = 6.2831853 / wedges;',
+        '    a -= 1.5707963 - seg * 0.5;',
+        '    a = abs(mod(a, seg) - seg * 0.5) * (wedges / 6.0);',
+        '    float depth = 0.30 / (r + 0.08) + t * 0.6;',
+        '    float aw = a * 7.0;',
+        '    float falloff = smoothstep(0.0, 0.12, r);'
+        ];
+      }
+
+      // Ink Fold's organic field `v` (interference stack plus lobe
+      // harmonics) over a caller-supplied depth term, and a slow
+      // incommensurate `breath` that drifts the ink threshold.
+      function inkField(depthExpr) {
+        return [
+        '    float dz = ' + depthExpr + ';',
+        '    float f1 = sin(dz * 5.0  + aw * 1.0 + t * 0.7);',
+        '    float f2 = sin(dz * 8.3  - aw * 1.7 + t * 0.5);',
+        '    float f3 = sin(dz * 3.1  + aw * 2.3 - t * 0.4);',
+        '    float f4 = sin(dz * 11.7 - aw * 0.6 + t * 0.9);',
+        '    float field = (f1 + f2 + f3 + f4) * 0.25;',
+        '    float lobes = 0.22 * sin(a * 2.0 + t * 0.3)',
+        '                + 0.18 * sin(a * 5.0 - t * 0.2)',
+        '                + 0.12 * sin(a * 9.0 + t * 0.4);',
+        '    float v = 0.5 + 0.5 * field + lobes;',
+        '    float breath = 0.07 * sin(t * 0.11) + 0.05 * sin(t * 0.067 + 1.3);'
+        ];
+      }
+
+      PATTERN_MAIN.inkseam = foldPrelude(6).concat(inkField('depth'), [
+        '    // Voronoi seams that only exist outside the ink voids, plus a thin',
+        '    // rim tracing each void edge.',
+        '    float mask = smoothstep(0.46 + breath, 0.58 + breath, v);',
+        '    float k = 2.5 + 1.5 * sin(t * 0.35);',
+        '    float e = vorEdge(vec2(a * 4.6, depth * 1.7), t * 1.6, k);',
+        '    float core = 1.0 - smoothstep(0.0, 0.12, e);',
+        '    float rim = mask * (1.0 - mask) * 4.0;',
+        '    float wall = 0.75 * core * (1.0 - mask) + 0.55 * rim;',
+        '    float val = wall * falloff;'
+      ]).join('\n');
+
+      // Unfolded polar setup for the non-tunnel radial patterns.
+      var POLAR_PRELUDE = [
+        '    vec2 p = cellPos - 0.5;',
+        '    p.x *= u_resolution.x / u_resolution.y;',
+        '    float r = length(p);',
+        '    float a = atan(p.y, p.x);'
+      ];
+
+      // Gielis superformula radius at angle aa; m sets the symmetry order.
+      PATTERN_HELPERS.superform = [
+        'float superR(float aa, float m, float n1, float n2, float n3) {',
+        '    float c = pow(abs(cos(m * aa * 0.25)), n2);',
+        '    float s = pow(abs(sin(m * aa * 0.25)), n3);',
+        '    return min(pow(c + s + 1e-4, -1.0 / n1), 4.0);',
+        '}'
+      ].join('\n');
+
+      PATTERN_MAIN.superform = POLAR_PRELUDE.concat([
+        '    // Nested superformula shells born at the center and drifting out.',
+        '    // Each shell rolls fresh symmetry and shape exponents at birth,',
+        '    // so stars, petals, polygons and squircles keep recombining.',
+        '    float acc = 0.0;',
+        '    for (int i = 0; i < 7; i++) {',
+        '        float fi = float(i);',
+        '        float age = t * 0.11 + fi / 7.0;',
+        '        float life = fract(age);',
+        '        float gen = floor(age) * 7.0 + fi;',
+        '        float h1 = fract(sin(gen * 12.9898) * 43758.5453);',
+        '        float h2 = fract(sin(gen * 78.233) * 43758.5453);',
+        '        float h3 = fract(sin(gen * 39.425) * 43758.5453);',
+        '        float m = 6.0 * (1.0 + floor(h1 * 3.0));',
+        '        float n1 = 0.5 + 1.8 * h2 + 0.3 * sin(t * 0.55 + fi);',
+        '        float n2 = 0.4 + 2.6 * h3 + 0.4 * sin(t * 0.47 + fi * 2.0);',
+        '        float n3 = 0.4 + 2.6 * fract(h2 + h3) + 0.4 * sin(t * 0.37 + fi * 3.0);',
+        '        float aa = a + 1.5707963 + 0.35 * sin(t * 0.16 + h1 * 6.28);',
+        '        float scale = 0.035 * exp(life * 3.7);',
+        '        float R0 = superR(aa, m, n1, n2, n3);',
+        '        float R1 = superR(aa + 0.002, m, n1, n2, n3);',
+        '        // Radial distance corrected by the curve slope so spikes keep width.',
+        '        float slope = (R1 - R0) / 0.002 * scale / max(r, 1e-3);',
+        '        float d = abs(r - R0 * scale) / sqrt(1.0 + slope * slope);',
+        '        float w = 0.0016 + 0.0014 * life;',
+        '        float line = 1.0 - smoothstep(w * 0.5, w, d);',
+        '        acc = max(acc, line * sin(life * 3.1415927));',
+        '    }',
+        '    float val = 0.78 * acc;'
+      ]).join('\n');
+
+      // Bessel J_m by midpoint quadrature of its integral form.
+      PATTERN_HELPERS.chladni = [
+        'float besselJ(float m, float x) {',
+        '    float s = 0.0;',
+        '    for (int i = 0; i < 28; i++) {',
+        '        float tau = (float(i) + 0.5) * 0.11219974;',
+        '        s += cos(m * tau - x * sin(tau));',
+        '    }',
+        '    return s / 28.0;',
+        '}'
+      ].join('\n');
+
+      PATTERN_MAIN.chladni = POLAR_PRELUDE.concat([
+        '    // Circular Chladni plate: three drum modes (rings, 6-fold, 12-fold)',
+        '    // with drifting wavenumbers and weights. Sand collects on the nodal',
+        '    // lines where the summed vibration cancels.',
+        '    float x = r * 2.2;',
+        '    float aa = a + 0.08 * sin(t * 0.12);',
+        '    float k1 = 9.0 + 5.0 * sin(t * 0.21);',
+        '    float k2 = 11.0 + 6.0 * sin(t * 0.16 + 1.7);',
+        '    float k3 = 14.0 + 6.0 * sin(t * 0.11 + 3.1);',
+        '    float w1 = sin(t * 0.27);',
+        '    float w2 = sin(t * 0.18 + 2.1);',
+        '    float w3 = sin(t * 0.14 + 4.2);',
+        '    float f = w1 * besselJ(0.0, k1 * x)',
+        '            + w2 * cos(6.0 * aa) * besselJ(6.0, k2 * x)',
+        '            + w3 * cos(12.0 * aa) * besselJ(12.0, k3 * x);',
+        '    // Undo the 1/sqrt(x) Bessel decay so lines keep even weight outward.',
+        '    f *= sqrt(1.0 + 12.0 * x) / (abs(w1) + abs(w2) + abs(w3) + 0.2);',
+        '    float line = 1.0 - smoothstep(0.012, 0.03, abs(f));',
+        '    // J_m is near-flat zero inside its first peak (kx < m); blank lines',
+        '    // where the active modes are that weak instead of filling a blob.',
+        '    float act = abs(w1) + abs(w2) * smoothstep(3.0, 6.5, k2 * x)',
+        '              + abs(w3) * smoothstep(6.0, 12.5, k3 * x);',
+        '    float live = smoothstep(0.15, 0.35, act / (abs(w1) + abs(w2) + abs(w3) + 1e-3));',
+        '    // Dim wide halo dithers to a sparse stipple glow; offset so it is',
+        '    // exactly 0 away from the lines.',
+        '    float halo = 0.6 * max(exp(-abs(f) * 18.0) - 0.06, 0.0);',
+        '    float val = 0.8 * clamp(line + halo, 0.0, 1.0) * live * smoothstep(0.01, 0.05, r);'
+      ]).join('\n');
+
+      // Two-mode plate for the paired Chladni patterns: x = normalized nodal
+      // field, y = liveness (0 where both modes sit in their flat core).
+      var CHLADNI_PAIR_GLSL = PATTERN_HELPERS.chladni + '\n' + [
+        'vec2 chladniPlate(float x, float aa, float m1, float m2,',
+        '                  float k1, float k2, float w1, float w2) {',
+        '    float f = w1 * cos(m1 * aa) * besselJ(m1, k1 * x)',
+        '            + w2 * cos(m2 * aa) * besselJ(m2, k2 * x);',
+        '    float sw = abs(w1) + abs(w2) + 1e-3;',
+        '    f *= sqrt(1.0 + 12.0 * x) / (sw + 0.2);',
+        '    float act = abs(w1) * smoothstep(0.5 * m1 - 1.0, 1.05 * m1, k1 * x)',
+        '              + abs(w2) * smoothstep(0.5 * m2 - 1.0, 1.05 * m2, k2 * x);',
+        '    return vec2(f, smoothstep(0.15, 0.35, act / sw));',
+        '}'
+      ].join('\n');
+
+      // Shared setup: plate A (rings + 6-fold) and plate B (6- + 12-fold,
+      // offset 15 degrees), each drifting and counter-rotating on its own clock.
+      var CHLADNI_PAIR_PRELUDE = POLAR_PRELUDE.concat([
+        '    // Mode weights on the unit circle: the mix drifts through every',
+        '    // ratio but never collapses to zero (which floods the screen).',
+        '    float mixA = t * 0.21 + 1.2 * sin(t * 0.083);',
+        '    float mixB = t * 0.17 + 2.0 + 1.2 * sin(t * 0.061);',
+        '    float x = r * 2.2;',
+        '    vec2 A = chladniPlate(x, a + 0.10 * sin(t * 0.12), 0.0, 6.0,',
+        '        9.0 + 5.0 * sin(t * 0.21), 11.0 + 6.0 * sin(t * 0.16 + 1.7),',
+        '        cos(mixA), sin(mixA));',
+        '    vec2 B = chladniPlate(x, a + 0.2617994 - 0.14 * sin(t * 0.09), 6.0, 12.0,',
+        '        10.0 + 6.0 * sin(t * 0.13 + 0.6), 15.0 + 6.0 * sin(t * 0.19 + 2.4),',
+        '        cos(mixB), sin(mixB));',
+        '    float lineA = (1.0 - smoothstep(0.012, 0.03, abs(A.x))) * A.y;',
+        '    float lineB = (1.0 - smoothstep(0.012, 0.03, abs(B.x))) * B.y;',
+        '    float center = smoothstep(0.01, 0.05, r);'
+      ]);
+
+      PATTERN_HELPERS.chladniknots = CHLADNI_PAIR_GLSL;
+      PATTERN_MAIN.chladniknots = CHLADNI_PAIR_PRELUDE.concat([
+        '    // Bright glowing knots where the two plates\' nodal lines cross,',
+        '    // tied together by faint threads of both.',
+        '    float near = exp(-(abs(A.x) + abs(B.x)) * 16.0);',
+        '    float knot = smoothstep(0.35, 0.8, near);',
+        '    float glow = 0.55 * max(exp(-(abs(A.x) + abs(B.x)) * 6.0) - 0.12, 0.0);',
+        '    float threads = 0.36 * max(lineA, lineB);',
+        '    float val = 0.8 * clamp(knot + glow + threads, 0.0, 1.0) * A.y * B.y * center;'
+      ]).join('\n');
+
+      PATTERN_HELPERS.spiderweb = CHLADNI_PAIR_GLSL;
+      PATTERN_MAIN.spiderweb = [
+        '    // Diamond blades where two Chladni plates cross, on a log-polar tunnel',
+        '    // wall: one unmirrored tile per eighth of the circle (8-fold rotation).',
+        '    vec2 p = cellPos - 0.5;',
+        '    p.x *= u_resolution.x / u_resolution.y;',
+        '    float r = length(p);',
+        '    float s3 = atan(p.y, p.x) * 1.2732395;',
+        '    float depth = -1.4 * log(r + 0.002) + t * 0.25;',
+        '    vec2 v = vec2(fract(s3), abs(fract(depth * 0.35) * 2.0 - 1.0));',
+        '    vec2 da = v - vec2(0.3 + 0.2 * sin(t * 0.071), 0.4 + 0.2 * sin(t * 0.053 + 1.0));',
+        '    vec2 db = v - vec2(0.7 + 0.2 * sin(t * 0.061 + 2.0), 0.6 + 0.2 * sin(t * 0.083));',
+        '    // Wrap the angular offset so each plate continues around the tile.',
+        '    da.x = (da.x - floor(da.x + 0.5)) * 2.0;',
+        '    db.x = (db.x - floor(db.x + 0.5)) * 2.0;',
+        '    // Mode weights on the unit circle: the mix drifts through every',
+        '    // ratio but never collapses to zero (which floods the screen).',
+        '    float mixA = t * 0.21 + 1.2 * sin(t * 0.083);',
+        '    float mixB = t * 0.17 + 2.0 + 1.2 * sin(t * 0.061);',
+        '    // Plate A uses odd modes only, so it always has a nodal line to cross.',
+        '    vec2 A = chladniPlate(length(da) * 0.35, atan(da.y, da.x) + 0.10 * sin(t * 0.12), 1.0, 3.0,',
+        '        11.0 + 5.0 * sin(t * 0.21), 11.0 + 6.0 * sin(t * 0.16 + 1.7),',
+        '        cos(mixA), sin(mixA));',
+        '    vec2 B = chladniPlate(length(db) * 0.35, atan(db.y, db.x) - 0.14 * sin(t * 0.09), 2.0, 5.0,',
+        '        10.0 + 6.0 * sin(t * 0.13 + 0.6), 15.0 + 6.0 * sin(t * 0.19 + 2.4),',
+        '        cos(mixB), sin(mixB));',
+        '    // L1 distance to both nodal lines: diamond level sets that stretch',
+        '    // into swept blades where the lines cross at shallow angles.',
+        '    float l1 = abs(A.x) + abs(B.x);',
+        '    float blade = 1.0 - smoothstep(0.11, 0.16, l1);',
+        '    float val = 0.75 * blade * A.y * B.y * smoothstep(0.0, 0.12, r);'
+      ].join('\n');
+
+      PATTERN_MAIN.moirerose = POLAR_PRELUDE.concat([
+        '    // Two same-handed log-spiral gratings, 6 spokes apart, with drifting',
+        '    // pitch. Only overlaps light; near-parallel lines overlap in long',
+        '    // dashes, so the beat draws 6-fold spiral petals that keep reshaping.',
+        '    float lr = log(max(r, 1e-3));',
+        '    float p1 = 9.0 * sin(t * 0.15);',
+        '    float p2 = 9.0 * sin(t * 0.11 + 2.0);',
+        '    float g1 = sin(a * 42.0 + lr * (18.0 + p1) + t * 0.95);',
+        '    float g2 = sin(a * 48.0 + lr * (18.0 + p2) + t * 0.70);',
+        '    float l1 = smoothstep(0.55, 0.95, g1);',
+        '    float l2 = smoothstep(0.55, 0.95, g2);',
+        '    float ring = smoothstep(0.55, 1.0, sin(lr * 6.0 - t * 1.1 + 2.0 * sin(a * 6.0 + t * 0.22)));',
+        '    float fade = smoothstep(0.03, 0.15, r);',
+        '    float val = 0.8 * l1 * l2 * (0.5 + 0.5 * ring) * fade;'
+      ]).join('\n');
+
       // --- All patterns are closed-form fields using only built-in GLSL
       //     (sin/cos/length/atan) - no helper libs to gate in. ---
       function buildFragShader(patternKey) {
@@ -397,7 +631,9 @@
         src += 'out vec4 fragColor;\n\n';
         src += BAYER_GLSL + '\n\n';
         if (NEEDS_VORONOI[patternKey]) src += VORONOI_GLSL + '\n\n';
-        if (NEEDS_NOISE[patternKey]) src += NOISE_GLSL + '\n\n';        src += 'void main() {\n';
+        if (NEEDS_NOISE[patternKey]) src += NOISE_GLSL + '\n\n';
+        if (PATTERN_HELPERS[patternKey]) src += PATTERN_HELPERS[patternKey] + '\n\n';
+        src += 'void main() {\n';
         src += '    vec2 uv = gl_FragCoord.xy / u_resolution;\n';
         src += '    float t = u_time * 0.4;\n';
         src += '    float cellSize = max(2.0, floor(min(u_resolution.x, u_resolution.y) / 650.0));\n';
@@ -419,6 +655,34 @@
         src += '}\n';
         return src;
       }
+
+      // Field-only variant for modes that sample a pattern per grid cell: one
+      // fragment per cell (u_cell screen px wide), squared value in red.
+      // u_resolution is aliased to the screen size so aspect math still holds.
+      function buildFieldShader(patternKey) {
+        var src = '#version 300 es\nprecision highp float;\n';
+        src += 'uniform float u_time;\nuniform vec2 u_screen;\nuniform float u_cell;\n';
+        src += '#define u_resolution u_screen\n';
+        src += 'out vec4 fragColor;\n\n';
+        if (NEEDS_VORONOI[patternKey]) src += VORONOI_GLSL + '\n\n';
+        if (NEEDS_NOISE[patternKey]) src += NOISE_GLSL + '\n\n';
+        if (PATTERN_HELPERS[patternKey]) src += PATTERN_HELPERS[patternKey] + '\n\n';
+        src += 'void main() {\n';
+        src += '    float t = u_time * 0.4;\n';
+        src += '    vec2 cellUv = (floor(gl_FragCoord.xy) + 0.5) * u_cell;\n';
+        src += '    vec2 cellPos = cellUv / u_screen;\n';
+        src += '    vec2 uv = cellPos;\n\n';
+        src += PATTERN_MAIN[patternKey] + '\n\n';
+        src += '    fragColor = vec4(clamp(val * val, 0.0, 1.0), 0.0, 0.0, 1.0);\n';
+        src += '}\n';
+        return src;
+      }
+
+      // Shared with other screensaver modes that reuse the GL Dither patterns.
+      window.ssDitherFields = {
+        has: function (patternKey) { return !!PATTERN_MAIN[patternKey]; },
+        buildFieldShader: buildFieldShader
+      };
 
       // --- Instance management ---
       var instance = null;

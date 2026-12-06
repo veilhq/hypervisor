@@ -136,8 +136,7 @@ Example: `homepage-pulse-row--hover.png`, `accent-picker--open.png`.
 |------|---------|--------|----------|---------|-------|
 | `util-password-gen` | Password generator | rest, generated | [ ] | [ ] | |
 | `util-palette-gen` | Palette generator | rest, hover-swatch | [ ] | [ ] | |
-| `util-log-viewer` | Log viewer | rest | [ ] | [ ] | |
-| `util-health-dashboard` | Health dashboard | rest | [ ] | [ ] | |
+| `util-control-panel` | Control Panel | overview-tab, logs-tab, health-tab | [ ] | [ ] | |
 | `util-ado-dashboard` | ADO dashboard | rest | [ ] | [ ] | |
 | `util-regex-editor` | Regex editor | rest | [ ] | [ ] | |
 | `util-assessment` | Assessment engine | rest, mid-question | [ ] | [ ] | |

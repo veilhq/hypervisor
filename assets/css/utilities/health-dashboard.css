@@ -1,142 +1,72 @@
-/* ===== Health Dashboard =====
-   Focused layout: stat strip -> actions -> fix panel -> issues -> affected -> tag analytics.
-   Single-column flow. Tag analytics expands to 3-column grid.
-   Tokens from hyperkit/css/tokens.css. */
+/* ===== Health (Control Panel Health tab) =====
+   Lists inside the page's .dashboard-card sections: issue rows, affected files,
+   tag analytics, and the auto-fix preview. Tokens from hyperkit/css/tokens.css. */
 
 /* ---- Container ---- */
-.health-dashboard {
-  animation: fadeSlideIn var(--motion-slow) var(--ease) both;
-}
-.health-dashboard h1 {
-  margin-bottom: var(--space-5);
-}
-.health-dashboard h2 {
-  font-size: var(--fs-mono);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-  color: var(--text-bright);
-  margin: 0 0 var(--space-3);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
 .health-dashboard h3 {
   font-size: var(--fs-mono);
-  text-transform: uppercase;
-  letter-spacing: var(--track-body);
-  color: var(--text-bright);
+  font-weight: var(--fw-normal);
+  letter-spacing: var(--track-tight);
+  color: var(--text-dim);
   margin: 0 0 var(--space-2);
 }
 
-/* ===== Summary Stats (compose .kpi-grid + .kpi-tile) ===== */
-/* Grid + tile surface come from the shared primitives; only the semantic
-   value-color states are local. .health-cards keeps a bottom margin. */
-.health-cards {
-  margin-bottom: var(--space-4);
-}
+/* ===== Summary value states ===== */
 .health-card-good .health-card-value { color: var(--success); }
 .health-card-warn .health-card-value { color: var(--warning); }
 .health-card-bad .health-card-value { color: var(--error); }
 
-/* ===== Actions Row ===== */
-/* .health-actions composes .flex-center (local: bottom margin). */
-.health-actions {
-  margin-bottom: var(--space-4);
-}
-.health-timestamp {
-  margin-left: auto;
-  font-size: var(--fs-mono);
-  color: var(--text-dim);
-  letter-spacing: var(--track-tight);
-}
-/* Refresh + Fix buttons compose .action-button (ghost silhouette, hover-to-
-   accent). Local: the card fill, compact sizing, lighter border, tighter gap.
-   .health-fix-btn-loading + spinner state stays local. */
-.health-refresh-btn,
-.health-fix-btn {
-  gap: var(--space-1);
-  background: var(--bg-card);
-  border-color: var(--border);
-  padding: var(--space-1) var(--space-4);
-  font-size: var(--fs-mono);
-  letter-spacing: var(--track-body);
-}
-.health-refresh-btn:hover,
-.health-fix-btn:hover {
-  background: var(--bg-raised);
-}
+/* ===== Fix button loading state ===== */
 .health-fix-btn:disabled {
   opacity: 0.5;
 }
 .health-fix-btn-loading {
-  border-color: var(--info);
   color: var(--info);
   opacity: 1;
 }
 .health-fix-spinner {
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   border: var(--border-hair) solid var(--info);
   border-top-color: transparent;
   border-radius: 50%;
   animation: spin var(--period-spin) linear infinite;
-  vertical-align: -1px;
 }
 
-/* ===== Sections ===== */
-/* .health-section composes .content-card (surface: bg/border/radius +
-   hover/transition). Local: padding + bottom margin. */
-.health-section {
-  padding: var(--space-4) var(--space-5);
-  margin-bottom: var(--space-4);
-}
-
-/* ===== Issue Rows ===== */
-/* .health-issue-row composes .flex-between. Local: the negative-margin bleed,
-   padding, radius, size, and the divider hover-bg. */
+/* ===== Issue rows ===== */
 .health-issue-row {
-  padding: var(--space-2) var(--space-3);
-  margin: 0 calc(-1 * var(--space-3));
-  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-5);
   font-size: var(--fs-mono);
-  transition: background var(--motion-fast) var(--ease);
 }
 .health-issue-row:hover {
-  background: var(--bg-raised);
+  background: var(--state-hover-bg);
 }
 .health-issue-row + .health-issue-row {
   border-top: var(--border-hair) solid var(--border);
 }
 .health-issue-rule {
   color: var(--text);
-  font-family: var(--font);
 }
-/* Count badge composes .status-chip.status-chip-filled. Local: the warm fill
-   (chip default is accent), the pill min-width/height, and micro font. */
+/* Count badge composes .status-chip.status-chip-filled; the warning fill marks open issues. */
 .health-issue-count {
-  min-width: 1.8rem;
-  height: 1.4rem;
-  padding: 0 var(--space-1);
   font-size: var(--fs-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--bg);
   background: var(--warning);
   border-color: var(--warning);
 }
 
-/* ===== Affected Files ===== */
+/* ===== Affected files ===== */
 .health-affected-list {
-  max-height: 500px;
+  max-height: calc(var(--space-6) * 16);
   overflow-y: auto;
 }
 .health-affected-file {
-  padding: var(--space-2) var(--space-3);
-  margin: 0 calc(-1 * var(--space-3));
-  border-radius: var(--radius);
-  transition: background var(--motion-fast) var(--ease);
+  padding: var(--space-2) var(--space-5);
 }
 .health-affected-file:hover {
-  background: var(--bg-raised);
+  background: var(--state-hover-bg);
 }
 .health-affected-file + .health-affected-file {
   border-top: var(--border-hair) solid var(--border);
@@ -145,7 +75,6 @@
   font-size: var(--fs-mono);
   color: var(--text-bright);
   margin-bottom: var(--space-1);
-  font-family: var(--font);
 }
 .health-affected-violation {
   display: flex;
@@ -159,139 +88,48 @@
 }
 .health-affected-msg { color: var(--text-muted); }
 
-/* ===== Tag Analytics ===== */
-.health-section-tags {
-  padding-bottom: var(--space-5);
-}
-.health-tag-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-2);
-  margin-bottom: var(--space-5);
-  padding: var(--space-3) 0;
-  border-bottom: var(--border-hair) solid var(--border);
-}
-.health-tag-stat {
-  text-align: center;
-  font-size: var(--fs-mono);
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: var(--track-body);
-}
-.health-tag-stat strong {
-  display: block;
-  color: var(--text-bright);
-  font-family: var(--font-display);
-  font-size: var(--fs-display);
-  font-weight: var(--fw-extrabold);
-  font-variant-numeric: tabular-nums;
-  line-height: var(--lh-tight);
-  margin-bottom: var(--space-1);
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-/* 3-column tag grid */
+/* ===== Tag analytics ===== */
 .health-tag-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-5);
-  margin-top: var(--space-4);
+  padding: var(--space-5);
 }
 .health-tag-col h3 {
   padding-bottom: var(--space-2);
-  margin-bottom: var(--space-2);
   border-bottom: var(--border-hair) solid var(--border);
 }
-
-/* Shared tag row style - composes .flex-between. Local: negative-margin bleed,
-   padding, radius, caption size, and the divider hover-bg. */
 .health-tag-row {
-  padding: var(--space-1) var(--space-2);
-  margin: 0 calc(-1 * var(--space-2));
-  border-radius: var(--radius);
+  padding: var(--space-1) 0;
   font-size: var(--fs-mono);
-  transition: background var(--motion-fast) var(--ease);
-}
-.health-tag-row:hover {
-  background: var(--bg-raised);
 }
 .health-tag-row + .health-tag-row {
   border-top: var(--border-hair) solid var(--border);
 }
 .health-tag-pair { color: var(--text); }
-.health-tag-sep { color: var(--text-dim); margin: 0 var(--border-rail); }
-.health-tag-meta { color: var(--text-dim); font-size: var(--fs-mono); white-space: nowrap; }
+.health-tag-sep { color: var(--text-dim); margin: 0 var(--space-1); }
+.health-tag-meta { color: var(--text-dim); white-space: nowrap; }
 .health-tag-pct { color: var(--text-muted); }
 .health-tag-name { --tag-tone: var(--cool); color: var(--tag-tone); }
 .health-merge-tags { --tag-tone: var(--warm); color: var(--tag-tone); }
 
-/* ===== Empty State ===== */
+/* ===== Empty state ===== */
 .health-empty {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-5);
   font-size: var(--fs-mono);
   color: var(--text-dim);
-  padding: var(--space-3) var(--space-2);
-  text-align: center;
-  font-style: italic;
 }
 
-/* ===== Loading ===== */
-.health-loading {
-  padding: var(--space-2) 0;
-}
-.health-loading-text {
-  display: none;
-}
-
-/* ===== Fix Panel ===== */
-/* .health-fix-panel composes .content-card (surface). Local: padding, margin,
-   and the faster fadeSlideIn entrance. */
-.health-fix-panel {
-  padding: var(--space-4) var(--space-5);
-  margin-bottom: var(--space-4);
-  animation: fadeSlideIn var(--motion-base) var(--ease) both;
-}
-/* .health-fix-header composes .flex-between (local: bottom margin). */
-.health-fix-header {
-  margin-bottom: var(--space-3);
-}
-.health-fix-header h2 {
-  margin: 0;
-  padding: 0;
-  border: none;
-  color: var(--text-bright);
-}
-/* .health-fix-actions composes .flex-center (local: nothing - default gap). */
-.health-fix-actions {}
-/* Apply button composes .action-button.action-button-primary (filled accent).
-   Local: compact sizing + micro font. */
-.health-fix-apply-btn {
-  padding: var(--space-1) var(--space-4);
-  font-size: var(--fs-mono);
-  letter-spacing: var(--track-body);
-}
-.health-fix-apply-btn:hover:not(:disabled) { filter: none; opacity: 0.85; }
-/* Dismiss button composes .action-button (ghost). Local: the surface fill +
-   compact sizing. */
-.health-fix-dismiss-btn {
-  background: var(--bg-surface);
-  border-color: var(--border);
-  padding: var(--space-1) var(--space-4);
-  font-size: var(--fs-mono);
-  letter-spacing: var(--track-body);
-}
-.health-fix-dismiss-btn:hover:not(:disabled) { border-color: var(--text); color: var(--text); }
+/* ===== Fix panel ===== */
 .health-fix-summary { margin-bottom: var(--space-3); }
 .health-fix-stat { font-size: var(--fs-mono); color: var(--text); }
-.health-fix-error { color: var(--error); font-size: var(--fs-mono); }
-.health-fix-clean { color: var(--success); font-size: var(--fs-mono); }
-.health-fix-success { color: var(--success); font-size: var(--fs-mono); }
 .health-fix-breakdown { margin-bottom: var(--space-3); }
 .health-fix-breakdown-row {
   display: flex;
   justify-content: space-between;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius);
+  padding: var(--space-1) 0;
   font-size: var(--fs-mono);
 }
 .health-fix-breakdown-row + .health-fix-breakdown-row {
@@ -309,7 +147,7 @@
 .health-fix-file + .health-fix-file {
   border-top: var(--border-hair) solid var(--border);
 }
-.health-fix-file-path { color: var(--text-muted); font-family: var(--font); }
+.health-fix-file-path { color: var(--text-muted); }
 .health-fix-file-changes { color: var(--text-dim); }
 .health-fix-more {
   color: var(--text-dim);
@@ -317,27 +155,13 @@
   margin-top: var(--space-2);
   text-align: center;
 }
-.health-fix-warning {
-  color: var(--warning);
+.health-fix-note { margin-top: var(--space-3); }
+.health-fix-manual-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--fs-mono);
-  margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-left: var(--border-rail) solid var(--warning);
-  background: color-mix(in srgb, var(--warning) 4%, transparent);
-  border-radius: 0 var(--radius) var(--radius) 0;
 }
-.health-fix-note { margin-top: var(--space-2); }
-.health-fix-manual {
-  font-size: var(--fs-mono);
-  color: var(--warning);
-  margin-top: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-left: var(--border-rail) solid var(--warning);
-  background: color-mix(in srgb, var(--warning) 4%, transparent);
-  border-radius: 0 var(--radius) var(--radius) 0;
-}
-.health-fix-manual strong { display: block; margin-bottom: var(--space-2); }
-.health-fix-manual-list { list-style: none; padding: 0; margin: 0; }
 .health-fix-manual-list li { padding: var(--space-1) 0; color: var(--text-muted); }
 .health-fix-manual-list li + li { border-top: var(--border-hair) solid var(--border); }
 .health-fix-manual-rule { color: var(--identifier); margin-right: var(--space-2); }
@@ -345,8 +169,5 @@
 
 /* ===== Responsive ===== */
 @media (max-width: 700px) {
-  .health-cards { grid-template-columns: 1fr; }
-  .health-card + .health-card { border-left: none; border-top: var(--border-hair) solid var(--border); }
-  .health-tag-stats { grid-template-columns: repeat(2, 1fr); }
   .health-tag-grid { grid-template-columns: 1fr; }
 }

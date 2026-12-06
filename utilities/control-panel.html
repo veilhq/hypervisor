@@ -1,0 +1,2320 @@
+<!-- nav-meta: {"name": "Control Panel", "icon": "gauge", "order": 10} -->
+<h1><i data-lucide="gauge" class="utility-title-icon"></i> Control Panel</h1>
+<p class="utility-intro">Run state, logs, and document health for the hyper apps.</p>
+<div class="control-panel">
+  <nav class="control-panel-tabs tab-rail" role="tablist" aria-label="Control Panel sections">
+    <button class="nav-tab nav-tab-folder control-panel-tab" type="button" role="tab" data-panel="overview" aria-controls="cp-pane-overview">Overview</button>
+    <button class="nav-tab nav-tab-folder control-panel-tab" type="button" role="tab" data-panel="apps" aria-controls="cp-pane-apps">Apps</button>
+    <button class="nav-tab nav-tab-folder control-panel-tab" type="button" role="tab" data-panel="logs" aria-controls="cp-pane-logs">Logs</button>
+    <button class="nav-tab nav-tab-folder control-panel-tab" type="button" role="tab" data-panel="health" aria-controls="cp-pane-health">Health</button>
+  </nav>
+
+  <!-- ===== Overview ===== -->
+  <section class="control-panel-pane" id="cp-pane-overview" data-panel="overview" role="tabpanel" hidden>
+    <div class="cp-stack">
+      <div class="kpi-grid">
+        <div class="kpi-tile kpi-tile-display">
+          <div class="kpi-tile-label">Apps running</div>
+          <div class="kpi-tile-value" id="cp-ov-running">-</div>
+          <div class="kpi-tile-sub" id="cp-ov-running-meta"></div>
+        </div>
+        <div class="kpi-tile kpi-tile-display">
+          <div class="kpi-tile-label">MCP service</div>
+          <div class="kpi-tile-value" id="cp-ov-mcp">-</div>
+          <div class="kpi-tile-sub" id="cp-ov-mcp-meta"></div>
+        </div>
+        <div class="kpi-tile kpi-tile-display">
+          <div class="kpi-tile-label">Log errors</div>
+          <div class="kpi-tile-value" id="cp-ov-errors">-</div>
+          <div class="kpi-tile-sub" id="cp-ov-errors-meta"></div>
+        </div>
+        <div class="kpi-tile kpi-tile-display">
+          <div class="kpi-tile-label">Docs with issues</div>
+          <div class="kpi-tile-value" id="cp-ov-health">-</div>
+          <div class="kpi-tile-sub" id="cp-ov-health-meta">
+            <button class="cp-link" type="button" id="cp-ov-health-run">Run check</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="dashboard-card cp-card">
+        <header class="cp-card-head">
+          <div class="cp-card-heading">
+            <h2 class="dashboard-card-title">Apps <span class="cp-card-count" id="cp-ov-apps-count"></span></h2>
+            <p class="cp-card-desc">Run state from each app's PID file. Updated <span id="cp-ov-updated">-</span></p>
+          </div>
+          <div class="cp-card-actions">
+            <button class="icon-button" type="button" id="cp-ov-refresh" aria-label="Refresh" data-tooltip="Refresh">
+              <i data-lucide="refresh-cw" class="icon-button-glyph"></i>
+            </button>
+          </div>
+        </header>
+        <div class="cp-table-wrap">
+          <table class="cp-table">
+            <thead>
+              <tr><th>Name</th><th>Status</th><th>PID</th><th>Uptime</th></tr>
+            </thead>
+            <tbody id="cp-ov-apps">
+              <tr><td colspan="5" class="cp-empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="dashboard-card cp-card">
+        <header class="cp-card-head">
+          <div class="cp-card-heading">
+            <h2 class="dashboard-card-title">Recent Errors and Warnings <span class="cp-card-count" id="cp-ov-issues-count"></span></h2>
+            <p class="cp-card-desc">Newest first, from the loaded log tail.</p>
+          </div>
+          <div class="cp-card-actions">
+            <button class="icon-button" type="button" id="cp-ov-open-logs" aria-label="Open Logs" data-tooltip="Open Logs">
+              <i data-lucide="scroll-text" class="icon-button-glyph"></i>
+            </button>
+          </div>
+        </header>
+        <div class="cp-table-wrap">
+          <table class="cp-table">
+            <thead>
+              <tr><th>Time</th><th>App</th><th>Level</th><th>Message</th></tr>
+            </thead>
+            <tbody id="cp-ov-issues">
+              <tr><td colspan="4" class="cp-empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===== Apps ===== -->
+  <section class="control-panel-pane" id="cp-pane-apps" data-panel="apps" role="tabpanel" hidden>
+    <div class="cp-stack">
+      <section class="dashboard-card cp-card">
+        <header class="cp-card-head">
+          <div class="cp-card-heading">
+            <h2 class="dashboard-card-title">Apps and Services <span class="cp-card-count" id="cp-apps-count"></span></h2>
+            <p class="cp-card-desc">Choose a row to open its logs. Updated <span id="cp-apps-updated">-</span></p>
+          </div>
+          <div class="cp-card-actions">
+            <button class="icon-button" type="button" id="cp-apps-refresh" aria-label="Refresh" data-tooltip="Refresh">
+              <i data-lucide="refresh-cw" class="icon-button-glyph"></i>
+            </button>
+          </div>
+        </header>
+        <div class="cp-table-wrap">
+          <table class="cp-table cp-apps-table">
+            <thead>
+              <tr><th>Name</th><th>Status</th><th>PID</th><th>Uptime</th><th>Detail</th><th class="cp-apps-actions-head">Actions</th></tr>
+            </thead>
+            <tbody id="cp-apps-rows">
+              <tr><td colspan="6" class="cp-empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===== Logs ===== -->
+  <section class="control-panel-pane" id="cp-pane-logs" data-panel="logs" role="tabpanel" hidden>
+    <section class="dashboard-card cp-card log-viewer-layout">
+      <header class="cp-card-head log-toolbar">
+        <input type="text" class="log-search-input form-input" id="log-search" placeholder="Filter..." aria-label="Filter log lines" spellcheck="false" autocomplete="off">
+        <div class="cp-card-actions">
+          <span class="log-toolbar-count" id="log-status-lines">0 lines</span>
+          <button class="icon-button" type="button" id="log-pause" data-tooltip="Pause/resume live polling" aria-label="Pause/resume live polling">
+            <i data-lucide="pause" class="icon-button-glyph" id="log-pause-icon"></i>
+          </button>
+          <button class="icon-button" type="button" id="log-clear" data-tooltip="Clear display" aria-label="Clear display">
+            <i data-lucide="trash-2" class="icon-button-glyph"></i>
+          </button>
+        </div>
+      </header>
+      <div class="log-body">
+        <!-- Facet rows and the app checklist are generated from the log files on disk. -->
+        <aside class="log-facets" aria-label="Log filters">
+          <div class="log-facet-group" role="group" aria-label="Apps">
+            <span class="log-facet-label">App</span>
+            <div class="log-apps-host" id="log-apps-host">
+              <button class="menu-item log-facet-row" type="button" id="log-apps-trigger" aria-haspopup="true">
+                <i data-lucide="layers" class="menu-item-icon"></i>
+                <span class="menu-item-label">Apps</span>
+                <span class="log-facet-count" id="log-apps-ratio">0/0</span>
+                <i data-lucide="chevron-down" class="menu-item-icon"></i>
+              </button>
+              <div class="floating-panel log-apps-panel" id="log-apps-panel">
+                <div class="log-apps-actions">
+                  <button class="cp-link" type="button" data-apps="all">All</button>
+                  <button class="cp-link" type="button" data-apps="none">None</button>
+                </div>
+                <div class="log-apps-list" id="log-apps-list"></div>
+              </div>
+            </div>
+          </div>
+          <div class="log-facet-group" role="group" aria-label="Level">
+            <span class="log-facet-label">Level</span>
+            <div id="log-level-facets"></div>
+          </div>
+        </aside>
+        <div class="log-stream">
+          <div class="log-columns" aria-hidden="true">
+            <span>Time</span><span>Level</span><span>App</span><span>Message</span>
+          </div>
+          <div class="log-panel" id="log-panel">
+            <div class="log-panel-inner" id="log-panel-inner">
+              <div class="log-empty" id="log-empty">Waiting for logs...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="cp-card-foot">
+        <span>Polls every 2 seconds while Overview or Logs is open. Double-click a line to copy it.</span>
+        <span id="log-status-poll" class="cp-status cp-status-live"><i data-lucide="radio" class="cp-status-icon" id="log-status-poll-icon"></i><span id="log-status-poll-text">Live</span></span>
+      </footer>
+    </section>
+  </section>
+
+  <!-- ===== Health ===== -->
+  <section class="control-panel-pane" id="cp-pane-health" data-panel="health" role="tabpanel" hidden>
+    <div class="cp-stack health-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-tile kpi-tile-display" id="hd-total">
+          <div class="kpi-tile-label">Documents</div>
+          <div class="kpi-tile-value health-card-value" id="hd-total-val">-</div>
+        </div>
+        <div class="kpi-tile kpi-tile-display health-card-good" id="hd-valid">
+          <div class="kpi-tile-label">Valid</div>
+          <div class="kpi-tile-value health-card-value" id="hd-valid-val">-</div>
+        </div>
+        <div class="kpi-tile kpi-tile-display health-card-warn" id="hd-violations">
+          <div class="kpi-tile-label">With issues</div>
+          <div class="kpi-tile-value health-card-value" id="hd-violations-val">-</div>
+        </div>
+      </div>
+
+      <!-- Loading skeleton -->
+      <div class="cp-stack" id="hd-loading">
+        <section class="dashboard-card">
+          <div class="loading-skeleton loading-skeleton-line" style="width:30%"></div>
+          <div class="loading-skeleton loading-skeleton-row"></div>
+          <div class="loading-skeleton loading-skeleton-row"></div>
+          <div class="loading-skeleton loading-skeleton-row"></div>
+        </section>
+      </div>
+
+      <!-- Results (hidden until loaded) -->
+      <div class="cp-stack" id="hd-content" style="display:none;">
+        <section class="dashboard-card cp-card health-fix-panel" id="hd-fix-panel" style="display:none;">
+          <header class="cp-card-head">
+            <div class="cp-card-heading">
+              <h2 class="dashboard-card-title">Auto-Fix Preview</h2>
+              <p class="cp-card-desc">Metadata structure only. Tags and titles need manual fixes.</p>
+            </div>
+            <div class="cp-card-actions health-fix-actions" id="hd-fix-actions">
+              <button class="health-fix-apply-btn text-button" type="button" id="hd-fix-apply" style="display:none;">
+                <i data-lucide="check" class="text-button-glyph"></i> Apply
+              </button>
+              <button class="health-fix-dismiss-btn icon-button" type="button" id="hd-fix-dismiss" aria-label="Dismiss" data-tooltip="Dismiss">
+                <i data-lucide="x" class="icon-button-glyph"></i>
+              </button>
+            </div>
+          </header>
+          <div class="cp-card-body">
+            <div class="health-fix-summary" id="hd-fix-summary"></div>
+            <div class="health-fix-details" id="hd-fix-details"></div>
+            <div class="health-fix-note" id="hd-fix-note"></div>
+          </div>
+        </section>
+
+        <section class="dashboard-card cp-card">
+          <header class="cp-card-head">
+            <div class="cp-card-heading">
+              <h2 class="dashboard-card-title">Issues by Rule <span class="cp-card-count" id="hd-issues-count"></span></h2>
+              <p class="cp-card-desc">Checked <span class="health-timestamp" id="hd-timestamp">-</span></p>
+            </div>
+            <div class="cp-card-actions" id="hd-actions">
+              <button class="health-fix-btn text-button" type="button" id="hd-fix" style="display:none;">
+                <i data-lucide="wrench" class="text-button-glyph"></i> Fix
+              </button>
+              <button class="health-refresh-btn icon-button" type="button" id="hd-refresh" aria-label="Re-check" data-tooltip="Re-check">
+                <i data-lucide="refresh-cw" class="icon-button-glyph"></i>
+              </button>
+            </div>
+          </header>
+          <div class="health-issues" id="hd-issues">
+            <div class="health-empty">No issues found</div>
+          </div>
+        </section>
+
+        <section class="dashboard-card cp-card" id="hd-affected-panel" style="display:none;">
+          <header class="cp-card-head">
+            <div class="cp-card-heading">
+              <h2 class="dashboard-card-title">Affected Files <span class="cp-card-count" id="hd-affected-count"></span></h2>
+            </div>
+          </header>
+          <div class="health-affected-list" id="hd-affected-list"></div>
+        </section>
+
+        <div class="kpi-grid" id="hd-tag-stats"></div>
+
+        <section class="dashboard-card cp-card health-section-tags">
+          <header class="cp-card-head">
+            <div class="cp-card-heading">
+              <h2 class="dashboard-card-title">Tags</h2>
+            </div>
+          </header>
+          <div class="health-tag-grid">
+            <div class="health-tag-col">
+              <h3>Co-Occurring Pairs</h3>
+              <div class="health-co-occurrence" id="hd-cooccurrence"></div>
+            </div>
+            <div class="health-tag-col">
+              <h3>Underused Tags</h3>
+              <div class="health-underused" id="hd-underused"></div>
+            </div>
+            <div class="health-tag-col">
+              <h3>Merge Candidates</h3>
+              <div class="health-merge" id="hd-merge"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+/* ===== Control Panel shell ===== */
+.control-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* Tabs sit on the surface's top edge; the active tab covers the edge and opens into the surface. */
+.control-panel-tabs {
+  --tab-panel: var(--bg-raised);
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: var(--space-6);
+  border-bottom: none;
+}
+.control-panel-tab {
+  padding: var(--space-2) var(--space-5);
+  line-height: var(--lh-ui);
+}
+/* Room above the surface for the tab row (tab height less the shared hairline). */
+.utility-surface:has(> .control-panel) {
+  margin-top: calc(var(--fs-mono) * var(--lh-ui) + var(--space-2) * 2);
+}
+.control-panel-pane[hidden] {
+  display: none;
+}
+.cp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* ===== Card sections: .dashboard-card with an edge-to-edge header and footer ===== */
+.cp-card {
+  padding: 0;
+  gap: 0;
+  min-width: 0;
+}
+.cp-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-hair) solid var(--border);
+}
+.cp-card-heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.cp-card-count {
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  font-weight: var(--fw-normal);
+  letter-spacing: var(--track-body);
+  color: var(--text-dim);
+}
+/* Scoped to the heading so it outranks the content wrapper's markdown paragraph style. */
+.cp-card-heading .cp-card-desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-prose-sm);
+  line-height: var(--lh-ui);
+  color: var(--text-muted);
+}
+.cp-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+.cp-card-body {
+  padding: var(--space-5);
+}
+.cp-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-top: var(--border-hair) solid var(--border);
+  font-size: var(--fs-mono);
+  color: var(--text-dim);
+}
+
+/* ===== Status indicator: Lucide glyph + word, colored by state ===== */
+.cp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-body);
+  white-space: nowrap;
+}
+.cp-status-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex-shrink: 0;
+}
+.cp-status-running { color: var(--success); }
+.cp-status-crashed,
+.cp-status-error { color: var(--error); }
+.cp-status-warn,
+.cp-status-paused { color: var(--warning); }
+.cp-status-stopped { color: var(--text-dim); }
+.cp-status-live { color: var(--live); }
+
+/* ===== Table ===== */
+/* Insets the table inside its card. */
+.cp-table-wrap {
+  overflow-x: auto;
+  padding: var(--space-5);
+}
+.cp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-mono);
+}
+.cp-table th {
+  padding: var(--space-2) var(--space-5);
+  text-align: left;
+  font-weight: var(--fw-normal);
+  text-transform: uppercase;
+  letter-spacing: var(--track-label);
+  color: var(--text-dim);
+  border-bottom: var(--border-hair) solid var(--border);
+  white-space: nowrap;
+}
+.cp-table td {
+  padding: var(--space-2) var(--space-5);
+  color: var(--text);
+  vertical-align: middle;
+}
+.cp-table tbody tr + tr td {
+  border-top: var(--border-hair) solid var(--border);
+}
+.cp-table tbody tr:hover td {
+  background: var(--state-hover-bg);
+}
+.cp-table-name {
+  font-family: var(--font-body);
+  font-size: var(--fs-prose-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-bright);
+  white-space: nowrap;
+}
+.cp-table-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.cp-table-message {
+  max-width: 0;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Rows that open the Logs tab filtered to their app. */
+.cp-table-row-link {
+  cursor: pointer;
+}
+.cp-table tbody tr.cp-table-row-link:hover .cp-table-message,
+.cp-table tbody tr.cp-table-row-link:hover .cp-table-name {
+  color: var(--interactive);
+}
+.cp-table tbody tr.cp-table-row-link:focus-visible {
+  outline: var(--border-hair) solid var(--focus);
+  outline-offset: calc(var(--border-hair) * -1);
+}
+.cp-empty {
+  padding: var(--space-5) var(--space-5);
+  text-align: center;
+  color: var(--text-dim);
+}
+.cp-link {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--interactive);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cp-link:hover {
+  color: var(--text-bright);
+}
+
+/* ===== Apps ===== */
+.cp-app-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.cp-app-icon,
+.cp-app-name .cp-app-glyph {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+.cp-apps-detail {
+  color: var(--text-muted);
+}
+.cp-apps-detail .cp-status {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp-apps-actions-head {
+  text-align: right;
+}
+.cp-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+/* Command result under its app row: pass/fail line plus the output tail. */
+.cp-table tbody tr.cp-apps-result td {
+  border-top: none;
+  padding-top: 0;
+  background: none;
+}
+.cp-apps-result-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* Scoped under the table so it outranks the content wrapper's markdown pre style. */
+.cp-table .cp-apps-output {
+  max-height: calc(var(--space-6) * 10);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) var(--space-4);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-surface);
+  border: var(--border-hair) solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cp-status-spin .cp-status-icon {
+  animation: spin var(--period-spin) linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-status-spin .cp-status-icon { animation: none; }
+}
+html.a11y-reduce-motion .cp-status-spin .cp-status-icon { animation: none; }
+
+/* ===== Logs ===== */
+.log-viewer-layout {
+  /* Card fills the viewport below the tabs; the stream scrolls inside it. */
+  --log-cols: 12ch 5ch 16ch minmax(0, 1fr);
+  height: var(--log-fit-height, calc(100vh - var(--topbar-height) - var(--space-6) * 7));
+  min-height: calc(var(--space-6) * 14);
+  overflow: hidden;
+}
+/* Toolbar row in place of a title; the tab already names the view. */
+.log-toolbar {
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+}
+.log-search-input {
+  width: calc(var(--space-6) * 7);
+  padding: var(--space-1) var(--space-3);
+  letter-spacing: var(--track-body);
+}
+.log-toolbar-count {
+  margin-right: var(--space-2);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-body);
+  color: var(--text-dim);
+}
+
+/* Facet column on the left, stream on the right. */
+.log-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: calc(var(--space-6) * 7) minmax(0, 1fr);
+}
+.log-facets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-4);
+  border-right: var(--border-hair) solid var(--border);
+}
+.log-facet-group {
+  display: flex;
+  flex-direction: column;
+}
+.log-facet-label {
+  padding: 0 var(--space-3) var(--space-1);
+  font-size: var(--fs-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--track-label);
+  color: var(--text-dim);
+}
+.log-facet-row {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+}
+.log-facet-row .menu-item-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+.log-facet-row .log-facet-check { color: var(--selected); }
+.log-facet-row-off .menu-item-label { color: var(--text-dim); }
+.log-facet-error .menu-item-label { color: var(--error); }
+.log-facet-warn .menu-item-label { color: var(--warning); }
+.log-facet-count {
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* App checklist dropdown, anchored under its trigger. */
+.log-apps-host {
+  position: relative;
+}
+.log-apps-panel {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: calc(var(--space-6) * 8);
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+}
+.log-apps-panel.open { display: block; }
+.log-apps-actions {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  border-bottom: var(--border-hair) solid var(--border);
+  margin-bottom: var(--space-1);
+  font-size: var(--fs-mono);
+}
+.log-apps-list {
+  max-height: calc(var(--space-6) * 10);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Stream: column header plus one grid row per record. */
+.log-stream {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-surface);
+}
+.log-columns,
+.log-row {
+  display: grid;
+  grid-template-columns: var(--log-cols);
+  column-gap: var(--space-3);
+  padding: 0 var(--space-5);
+}
+.log-columns {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-hair) solid var(--border);
+  font-size: var(--fs-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--track-label);
+  color: var(--text-dim);
+}
+.log-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Scrolling past either end of the stream does not carry over to the page. */
+  overscroll-behavior: contain;
+  padding: var(--space-2) 0;
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-body);
+}
+.log-panel-inner {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.log-row:hover { background: var(--state-hover-bg); }
+.log-row-copied {
+  background: var(--success-wash) !important;
+  transition: background var(--motion-slow) var(--ease);
+}
+.log-row > span {
+  min-width: 0;
+}
+.log-ts { color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.log-lvl { color: var(--text-dim); }
+.log-app {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+.log-module { color: var(--text-dim); }
+.log-msg {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.log-row-error .log-lvl,
+.log-row-error .log-msg { color: var(--error); }
+.log-row-warn .log-lvl,
+.log-row-warn .log-msg { color: var(--warning); }
+.log-row-debug .log-msg,
+.log-row-trace .log-msg { color: var(--text-muted); }
+.log-day {
+  padding: var(--space-2) var(--space-5) var(--space-1);
+  color: var(--text-dim);
+  letter-spacing: var(--track-label);
+}
+.log-empty {
+  color: var(--text-dim);
+  padding: var(--space-6);
+  text-align: center;
+}
+.log-highlight {
+  background: var(--selected);
+  color: var(--bg);
+}
+
+@media (max-width: 700px) {
+  .cp-card-head { flex-wrap: wrap; }
+}
+</style>
+
+<script>
+(function() {
+  "use strict";
+
+  // --- State ---
+  var logLines = [];          // All parsed log entries
+  var totalLinesByFile = {};  // Track total lines per file for polling
+  // Log sources are DISCOVERED at runtime from the .log files actually present
+  // in .hyperspace/.logs/ (via list_log_files), so a new ecosystem app that
+  // uses setup_logger("{key}") shows up automatically with no edit here. The
+  // map below only supplies friendly labels for keys whose title-cased form
+  // isn't right (acronyms, camelCase); unknown keys fall back to Title Case.
+  var SOURCE_LABELS = {
+    "rag": "RAG",
+    "lan": "LAN",
+    "webview": "WebView",
+    "webview2": "WebView2",
+    "mcp-server": "MCP Server",
+  };
+  // Rotation backups (foo.log.1) and non-app logs are excluded from discovery.
+  var SOURCE_EXCLUDE = { "webview2": true, "dither-widget": true };
+
+  function labelForKey(key) {
+    if (SOURCE_LABELS[key]) return SOURCE_LABELS[key];
+    return key.split(/[-_]/).map(function (p) {
+      return p.charAt(0).toUpperCase() + p.slice(1);
+    }).join(" ");
+  }
+
+  // Populated by discoverSources() before the first render. Everything
+  // downstream (buttons, filter state, poll list) derives from these.
+  var SOURCES = [];
+  var SOURCE_KEYS = [];
+  var LOG_FILES = [];
+  var SOURCE_MAP = {};
+  var SOURCES_BY_KEY = {};
+
+  function discoverSources(files) {
+    // files: [{name, size_bytes, modified}] from list_log_files. Keep only
+    // "{key}.log" (drop rotation backups like ".log.1"), sort by key.
+    var keys = [];
+    (files || []).forEach(function (f) {
+      var m = /^(.+)\.log$/.exec(f.name);
+      if (!m) return;               // skips foo.log.1, foo.log.2, etc.
+      var key = m[1];
+      if (SOURCE_EXCLUDE[key]) return;
+      if (keys.indexOf(key) === -1) keys.push(key);
+    });
+    keys.sort();
+    SOURCES = keys.map(function (k) { return { key: k, label: labelForKey(k) }; });
+    SOURCE_KEYS = keys.slice();
+    LOG_FILES = keys.map(function (k) { return k + ".log"; });
+    SOURCE_MAP = {};
+    keys.forEach(function (k) { SOURCE_MAP[k + ".log"] = k; });
+    SOURCES_BY_KEY = {};
+    SOURCES.forEach(function (s) { SOURCES_BY_KEY[s.key] = s; });
+    activeSources = {};
+    SOURCE_KEYS.forEach(function (k) { activeSources[k] = true; });
+  }
+  var activeSeverities = { error: true, warn: true, info: true, debug: true, trace: true };
+  var activeSources = {};   // populated by discoverSources()
+  var searchText = "";
+  var isPaused = false;
+  var autoScroll = true;
+  var pollTimer = null;
+  var POLL_INTERVAL = 2000;
+  var MAX_LINES = 5000; // Ring-buffer cap - drop oldest entries beyond this
+  var pendingRender = false; // Set when a render is skipped to preserve a selection
+  var isHidden = false;       // Set while another Control Panel tab is showing
+  var initialLoaded = false;  // Polling may only start after the first batch lands
+
+  // --- Instance registry ---
+  // The router re-executes this script on every navigation, tab switch, and
+  // live reload (see doPostSwap in core/01-router.js). Each execution creates a
+  // fresh closure, but the previous one stays alive: its setInterval is only
+  // cleared by "beforeunload", which never fires on SPA navigation. Several
+  // instances then poll the bridge in parallel and race to write
+  // #log-panel-inner, and any instance whose captured nodes were replaced by an
+  // innerHTML swap writes into a detached element - a render that appears to do
+  // nothing. Only the newest instance is allowed to poll and paint.
+  var INSTANCE_ID = "lv-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+
+  if (window.__logViewer && typeof window.__logViewer.stop === "function") {
+    window.__logViewer.stop();
+  }
+
+  function isCurrent() {
+    return !!window.__logViewer && window.__logViewer.id === INSTANCE_ID;
+  }
+
+  // --- DOM refs ---
+  // Re-resolved before every render rather than captured once, so a swapped
+  // node can never leave this instance writing into a detached element.
+  var panel = null, panelInner = null, statusLines = null, statusPoll = null;
+  var boundPanel = null;
+
+  function syncRefs() {
+    panel = document.getElementById("log-panel");
+    panelInner = document.getElementById("log-panel-inner");
+    statusLines = document.getElementById("log-status-lines");
+    statusPoll = document.getElementById("log-status-poll");
+    if (panel && panel !== boundPanel) {
+      panel.addEventListener("scroll", onPanelScroll);
+      boundPanel = panel;
+    }
+    return !!(panel && panelInner);
+  }
+
+  function onPanelScroll() {
+    if (!panel) return;
+    autoScroll = panel.scrollHeight - panel.scrollTop - panel.clientHeight < 30;
+  }
+
+  function selectionInsidePanel() {
+    var sel = window.getSelection && window.getSelection();
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return false;
+    if (!panelInner) return false;
+    return panelInner.contains(sel.getRangeAt(0).commonAncestorContainer);
+  }
+
+  // --- Line Parser ---
+  // Format: 2026-07-14T12:15:03.421 [INFO ] [hypervisor.build] message
+  var LINE_RE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3})\s+\[(\w+)\s*\]\s+\[([^\]]+)\]\s+(.*)$/;
+
+  function parseLine(raw, source) {
+    var m = raw.match(LINE_RE);
+    if (m) {
+      return {
+        timestamp: m[1],
+        level: m[2].toLowerCase().replace("warning", "warn"),
+        module: m[3],
+        message: m[4],
+        source: source,
+        raw: raw,
+      };
+    }
+    // Unparseable - show as-is with info level
+    return {
+      timestamp: "",
+      level: "info",
+      module: source,
+      message: raw,
+      source: source,
+      raw: raw,
+      continuation: true,
+    };
+  }
+
+  // Push a raw line into logLines. Continuation lines (traceback bodies, etc.)
+  // inherit level/module from the most recent entry of the same source so they
+  // stay visually grouped with their originating log record.
+  function pushLine(raw, source) {
+    var entry = parseLine(raw, source);
+    if (entry.continuation) {
+      // Walk backward for the most recent entry from the same source
+      for (var j = logLines.length - 1; j >= 0; j--) {
+        if (logLines[j].source === source) {
+          entry.level = logLines[j].level;
+          entry.module = logLines[j].module;
+          // Inherit timestamp so sort keeps continuation adjacent to its header
+          entry.timestamp = logLines[j].timestamp;
+          break;
+        }
+      }
+    }
+    logLines.push(entry);
+  }
+
+  // Trim the buffer to MAX_LINES, dropping oldest entries first
+  function capBuffer() {
+    if (logLines.length > MAX_LINES) {
+      logLines.splice(0, logLines.length - MAX_LINES);
+    }
+  }
+
+  // --- Rendering ---
+  function escapeHtml(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  var LEVELS = [
+    { key: "error", label: "Error", short: "ERR" },
+    { key: "warn", label: "Warn", short: "WARN" },
+    { key: "info", label: "Info", short: "INFO" },
+    { key: "debug", label: "Debug", short: "DBG" },
+    { key: "trace", label: "Trace", short: "TRC" },
+  ];
+  var LEVEL_SHORT = {};
+  LEVELS.forEach(function (l) { LEVEL_SHORT[l.key] = l.short; });
+
+  // Folds raw level names onto the five filterable severities.
+  function sevOf(entry) {
+    var lvl = entry.level;
+    if (lvl === "error" || lvl === "critical" || lvl === "fatal") return "error";
+    if (lvl === "warn" || lvl === "warning") return "warn";
+    if (lvl === "trace" || lvl === "debug") return lvl;
+    return "info";
+  }
+
+  function matchesSearch(entry) {
+    return !searchText || entry.raw.toLowerCase().indexOf(searchText.toLowerCase()) !== -1;
+  }
+
+  function highlightSearch(text, term) {
+    if (!term) return escapeHtml(text);
+    var escaped = escapeHtml(text);
+    var re = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+    return escaped.replace(re, '<span class="log-highlight">$1</span>');
+  }
+
+  var visibleRows = [];      // Entries behind the rendered rows, indexed by data-row
+  var lastFacetHtml = "";    // Skips repainting unchanged facets on each poll
+
+  // One grid row per record; continuation lines leave time, level, and app blank.
+  function rowHtml(e, sev, index) {
+    var lead = !e.continuation && e.timestamp;
+    var src = SOURCES_BY_KEY[e.source];
+    var appLabel = src ? src.label : e.source;
+    return '<div class="log-row log-row-' + sev + '" data-row="' + index + '">' +
+      '<span class="log-ts"' + (lead ? ' title="' + escapeHtml(e.timestamp) + '">' + escapeHtml(e.timestamp.slice(11)) : '>') + '</span>' +
+      '<span class="log-lvl">' + (lead ? LEVEL_SHORT[sev] : '') + '</span>' +
+      '<span class="log-app"' + (lead ? ' title="' + escapeHtml(e.module) + '">' + escapeHtml(appLabel) : '>') + '</span>' +
+      '<span class="log-msg">' + highlightSearch(e.message, searchText) + '</span>' +
+      '</div>';
+  }
+
+  function checkIcon(on) {
+    return '<i data-lucide="' + (on ? 'square-check' : 'square') + '" class="menu-item-icon' + (on ? ' log-facet-check' : '') + '"></i>';
+  }
+
+  // Level rows and the app checklist, each with counts under the other filters.
+  function renderFacets(levelCounts, appCounts) {
+    var levelHtml = LEVELS.map(function (l) {
+      var on = !!activeSeverities[l.key];
+      return '<button class="menu-item log-facet-row log-level-facet log-facet-' + l.key + (on ? '' : ' log-facet-row-off') +
+        '" type="button" data-severity="' + l.key + '" aria-pressed="' + on + '">' + checkIcon(on) +
+        '<span class="menu-item-label">' + l.label + '</span>' +
+        '<span class="log-facet-count">' + (levelCounts[l.key] || 0) + '</span></button>';
+    }).join("");
+    var appHtml = SOURCES.map(function (s) {
+      var on = !!activeSources[s.key];
+      return '<button class="menu-item log-facet-row log-app-facet' + (on ? '' : ' log-facet-row-off') +
+        '" type="button" data-source="' + escapeHtml(s.key) + '" aria-pressed="' + on + '">' + checkIcon(on) +
+        '<span class="menu-item-label">' + escapeHtml(s.label) + '</span>' +
+        '<span class="log-facet-count">' + (appCounts[s.key] || 0) + '</span></button>';
+    }).join("");
+    var activeCount = SOURCE_KEYS.filter(function (k) { return activeSources[k]; }).length;
+    var ratio = activeCount + "/" + SOURCE_KEYS.length;
+
+    if (levelHtml + appHtml + ratio === lastFacetHtml) return;
+    lastFacetHtml = levelHtml + appHtml + ratio;
+    var levelHost = document.getElementById("log-level-facets");
+    var appHost = document.getElementById("log-apps-list");
+    var ratioEl = document.getElementById("log-apps-ratio");
+    if (levelHost) levelHost.innerHTML = levelHtml;
+    if (appHost) appHost.innerHTML = appHtml;
+    if (ratioEl) ratioEl.textContent = ratio;
+    if (window.lucide) {
+      var icons = [];
+      [levelHost, appHost].forEach(function (host) {
+        if (host) icons = icons.concat(Array.prototype.slice.call(host.querySelectorAll("i[data-lucide]")));
+      });
+      if (icons.length) lucide.createIcons({ nodes: icons });
+    }
+  }
+
+  // renderAll(userInitiated)
+  //   userInitiated - true when a filter toggle, search keystroke, or clear
+  //   triggered the render. Those must always paint; only the live tail defers.
+  function renderAll(userInitiated) {
+    // An orphaned instance from a previous navigation must never paint.
+    if (!isCurrent()) return;
+    // Nodes are resolved fresh: the SPA may have replaced them since last render.
+    if (!syncRefs()) return;
+
+    // Preserve an in-progress drag-select from being wiped by the live tail.
+    // A filter change is an explicit user action, so it bypasses the guard -
+    // otherwise a lingering selection (a double-click-to-copy leaves one) makes
+    // every toggle look like it did nothing.
+    if (!userInitiated && selectionInsidePanel()) {
+      pendingRender = true;
+      return;
+    }
+    pendingRender = false;
+
+    // One pass: facet counts (each under the other facet and the search) plus visible rows.
+    var levelCounts = {}, appCounts = {};
+    var html = "", lastDay = "";
+    visibleRows = [];
+    for (var i = 0; i < logLines.length; i++) {
+      var e = logLines[i];
+      if (!matchesSearch(e)) continue;
+      var sev = sevOf(e);
+      var srcOn = !!activeSources[e.source], sevOn = !!activeSeverities[sev];
+      if (srcOn) levelCounts[sev] = (levelCounts[sev] || 0) + 1;
+      if (sevOn) appCounts[e.source] = (appCounts[e.source] || 0) + 1;
+      if (!srcOn || !sevOn) continue;
+      var day = e.timestamp ? e.timestamp.slice(0, 10) : "";
+      if (day && day !== lastDay) {
+        html += '<div class="log-day">' + escapeHtml(day) + '</div>';
+        lastDay = day;
+      }
+      html += rowHtml(e, sev, visibleRows.length);
+      visibleRows.push(e);
+    }
+
+    renderFacets(levelCounts, appCounts);
+    var emptyText = initialLoaded ? "No matching log entries" : "Waiting for logs...";
+    panelInner.innerHTML = visibleRows.length ? html : '<div class="log-empty">' + emptyText + '</div>';
+    statusLines.textContent = visibleRows.length + " / " + logLines.length + " lines";
+
+    if (autoScroll) {
+      panel.scrollTop = panel.scrollHeight;
+    }
+  }
+
+  // --- Event delegation ---
+  // Handlers live on `document` and are registered once for the page lifetime,
+  // then routed through the registry. Two consequences that matter here:
+  // replacing the toolbar nodes cannot orphan a listener, and an old instance
+  // stops receiving events the moment a newer one registers.
+  function onClick(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    if (t.closest("#log-apps-trigger")) { if (appsMenu()) appsMenu().toggle(); return; }
+
+    var appBtn = t.closest(".log-app-facet");
+    if (appBtn) { handleSourceToggle(appBtn.getAttribute("data-source")); return; }
+
+    var bulkBtn = t.closest("[data-apps]");
+    if (bulkBtn) { setAllSources(bulkBtn.getAttribute("data-apps") === "all"); return; }
+
+    var sevBtn = t.closest(".log-level-facet");
+    if (sevBtn) { handleSeverityToggle(sevBtn.getAttribute("data-severity")); return; }
+
+    if (t.closest("#log-pause")) { handlePause(); return; }
+    if (t.closest("#log-clear")) { handleClear(); return; }
+  }
+
+  function onInput(ev) {
+    if (!ev.target || ev.target.id !== "log-search") return;
+    searchText = ev.target.value;
+    renderAll(true);
+  }
+
+  function onSelectionChange() {
+    if (!pendingRender) return;
+    syncRefs();
+    if (!selectionInsidePanel()) renderAll();
+  }
+
+  // --- Facet filters ---
+  // App checklist dropdown; ids are resolved on each open, so swapped nodes still work.
+  var appsMenuHandle = null;
+  function appsMenu() {
+    if (!appsMenuHandle && window.HvDisclosure) {
+      appsMenuHandle = HvDisclosure.register({ trigger: "log-apps-trigger", panel: "log-apps-panel", host: "log-apps-host" });
+    }
+    return appsMenuHandle;
+  }
+
+  function handleSourceToggle(src) {
+    if (!Object.prototype.hasOwnProperty.call(activeSources, src)) return;
+    activeSources[src] = !activeSources[src];
+    renderAll(true);
+  }
+
+  function setAllSources(on) {
+    SOURCE_KEYS.forEach(function (s) { activeSources[s] = on; });
+    renderAll(true);
+  }
+
+  function handleSeverityToggle(sev) {
+    if (!Object.prototype.hasOwnProperty.call(activeSeverities, sev)) return;
+    activeSeverities[sev] = !activeSeverities[sev];
+    renderAll(true);
+  }
+
+  // --- Pause/resume ---
+  function handlePause() {
+    syncRefs();
+    isPaused = !isPaused;
+    if (isPaused) stopPolling(); else startPolling();
+
+    if (statusPoll) {
+      statusPoll.className = "cp-status " + (isPaused ? "cp-status-paused" : "cp-status-live");
+    }
+    var pollText = document.getElementById("log-status-poll-text");
+    if (pollText) pollText.textContent = isPaused ? "Paused" : "Live";
+    // Lucide swaps each <i> for an <svg>, so icon nodes are re-resolved by id.
+    swapIcon("log-pause-icon", isPaused ? "play" : "pause", "icon-button-glyph");
+    swapIcon("log-status-poll-icon", isPaused ? "pause" : "radio", "cp-status-icon");
+  }
+
+  // Replaces an icon node (either the <i> or Lucide's rendered <svg>) with a fresh glyph.
+  function swapIcon(id, name, cls) {
+    var node = document.getElementById(id);
+    if (!node || !node.parentNode) return;
+    var fresh = document.createElement("i");
+    fresh.id = id;
+    fresh.className = cls;
+    fresh.setAttribute("data-lucide", name);
+    node.parentNode.replaceChild(fresh, node);
+    if (window.lucide) lucide.createIcons({ nodes: [fresh] });
+  }
+
+  // --- Clear ---
+  function handleClear() {
+    logLines = [];
+    totalLinesByFile = {};
+    renderAll(true);
+    publish();
+  }
+
+  // Hands the parsed buffer to the Overview tab, when it is present.
+  function publish() {
+    var ov = window.__controlPanelOverview;
+    if (ov && ov.logsChanged) ov.logsChanged(logLines);
+  }
+
+  // Shows only one app's lines; used by the Overview "View logs" action.
+  function focusSource(key) {
+    if (!Object.prototype.hasOwnProperty.call(activeSources, key)) return false;
+    SOURCE_KEYS.forEach(function (s) { activeSources[s] = s === key; });
+    renderAll(true);
+    return true;
+  }
+
+  // --- Double-click a log row to copy its raw text ---
+  function onDblClick(ev) {
+    var lineEl = ev.target && ev.target.closest ? ev.target.closest(".log-row") : null;
+    if (!lineEl) return;
+    var entry = visibleRows[parseInt(lineEl.getAttribute("data-row"), 10)];
+    var text = entry ? entry.raw : "";
+    if (!text) return;
+    // Use the clipboard API when available; fall back to a hidden textarea.
+    var done = function() {
+      lineEl.classList.add("log-row-copied");
+      setTimeout(function() { lineEl.classList.remove("log-row-copied"); }, 600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function() {
+        fallbackCopy(text); done();
+      });
+    } else {
+      fallbackCopy(text); done();
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  if (!window.__logViewerDelegated) {
+    window.__logViewerDelegated = true;
+    document.addEventListener("click", function (ev) {
+      var lv = window.__logViewer;
+      if (lv && lv.onClick) lv.onClick(ev);
+    });
+    document.addEventListener("input", function (ev) {
+      var lv = window.__logViewer;
+      if (lv && lv.onInput) lv.onInput(ev);
+    });
+    document.addEventListener("dblclick", function (ev) {
+      var lv = window.__logViewer;
+      if (lv && lv.onDblClick) lv.onDblClick(ev);
+    });
+    document.addEventListener("selectionchange", function () {
+      var lv = window.__logViewer;
+      if (lv && lv.onSelectionChange) lv.onSelectionChange();
+    });
+  }
+
+  // Stop the active instance's polling before the router swaps content away.
+  // This is the cleanup "beforeunload" cannot provide in an SPA.
+  if (!window.__logViewerTeardownHooked && window.__router && window.__router.onNavigate) {
+    window.__logViewerTeardownHooked = true;
+    window.__router.onNavigate(function () {
+      if (window.__logViewer && window.__logViewer.stop) window.__logViewer.stop();
+    }, null);
+  }
+
+  // --- Polling ---
+  // LOG_FILES and SOURCE_MAP are populated by discoverSources() from the log
+  // files present on disk - a source's log file is "{key}.log", and the
+  // filename maps back to its source key.
+
+  function readTail(filename, afterLine) {
+    var source = SOURCE_MAP[filename];
+    return window.pywebview.api.read_log_tail(filename, 200, afterLine).then(
+      function(result) {
+        if (!result || !result.ok) return { source: source, lines: [] };
+        totalLinesByFile[filename] = result.total_lines;
+        return { source: source, lines: result.lines || [] };
+      },
+      // A rejected bridge call must not abort the whole batch - without this,
+      // one failing file leaves Promise.all rejected and nothing renders.
+      function() { return { source: source, lines: [] }; }
+    );
+  }
+
+  function ingest(results) {
+    var added = 0;
+    results.forEach(function(r) {
+      for (var i = 0; i < r.lines.length; i++) {
+        var line = r.lines[i].trim();
+        if (line) {
+          pushLine(line, r.source);
+          added++;
+        }
+      }
+    });
+    if (added > 0) {
+      // Sort the buffer to keep chronological order across sources.
+      logLines.sort(function(a, b) {
+        return (a.timestamp || "").localeCompare(b.timestamp || "");
+      });
+      capBuffer();
+    }
+    return added;
+  }
+
+  function pollLogs() {
+    if (!isCurrent()) { stopPolling(); return; }
+    if (!window.pywebview || !window.pywebview.api) return;
+
+    Promise.all(LOG_FILES.map(function(filename) {
+      return readTail(filename, totalLinesByFile[filename] || 0);
+    })).then(function(results) {
+      if (ingest(results) > 0) { renderAll(); publish(); }
+    });
+  }
+
+  function startPolling() {
+    if (pollTimer) return;
+    pollLogs(); // Immediate first poll
+    pollTimer = setInterval(pollLogs, POLL_INTERVAL);
+  }
+
+  function stopPolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  // --- Initial load ---
+  function initialLoad() {
+    if (!isCurrent()) return;
+    if (!window.pywebview || !window.pywebview.api) {
+      // Wait for bridge
+      setTimeout(initialLoad, 300);
+      return;
+    }
+
+    Promise.all(LOG_FILES.map(function(filename) {
+      return readTail(filename, 0);
+    })).then(function(results) {
+      ingest(results);
+      // Polling starts only once the first batch has landed. Starting it on a
+      // fixed timer instead lets a poll run while totalLinesByFile is still
+      // empty, which re-requests the same tail and duplicates every line.
+      initialLoaded = true;
+      renderAll();
+      publish();
+      if (!isPaused && !isHidden) startPolling();
+    });
+  }
+
+  // Stops polling while the Logs tab is hidden and resumes it when shown.
+  function setHidden(hidden) {
+    isHidden = !!hidden;
+    if (isHidden) stopPolling();
+    else if (initialLoaded && !isPaused) startPolling();
+  }
+
+  // Claim ownership, then kick off. Registration must precede initialLoad()
+  // because isCurrent() gates every poll and render.
+  window.__logViewer = {
+    id: INSTANCE_ID,
+    stop: stopPolling,
+    setHidden: setHidden,
+    focusSource: focusSource,
+    entries: function () { return logLines; },
+    onClick: onClick,
+    onInput: onInput,
+    onDblClick: onDblClick,
+    onSelectionChange: onSelectionChange,
+  };
+
+  syncRefs();
+
+  // Discover sources from the log files on disk, THEN build buttons + load.
+  // Falls back to a minimal core set if the bridge or discovery ever fails, so
+  // the viewer is never empty.
+  function bootstrap() {
+    if (!isCurrent()) return;
+    if (!window.pywebview || !window.pywebview.api || !window.pywebview.api.list_log_files) {
+      setTimeout(bootstrap, 300);
+      return;
+    }
+    window.pywebview.api.list_log_files().then(function (res) {
+      var files = (res && res.files) || [];
+      discoverSources(files);
+      if (!SOURCES.length) discoverSources([{ name: "hypervisor.log" }, { name: "hyperagent.log" }]);
+      renderAll(true);
+      initialLoad();
+    }, function () {
+      discoverSources([{ name: "hypervisor.log" }, { name: "hyperagent.log" }]);
+      renderAll(true);
+      initialLoad();
+    });
+  }
+
+  bootstrap();
+})();
+</script>
+
+<script>
+(function() {
+  var loadingEl = document.getElementById('hd-loading');
+  var contentEl = document.getElementById('hd-content');
+  var FIX_LABEL = '<i data-lucide="wrench" class="text-button-glyph"></i> Fix';
+  var APPLY_LABEL = '<i data-lucide="check" class="text-button-glyph"></i> Apply';
+
+  function lucideIn(root) {
+    if (window.lucide && root) lucide.createIcons({ nodes: Array.prototype.slice.call(root.querySelectorAll('i[data-lucide]')) });
+  }
+
+  // Lucide status glyph plus a word, colored by state.
+  function statusLine(state, icon, text) {
+    return '<span class="cp-status cp-status-' + state + '"><i data-lucide="' + icon + '" class="cp-status-icon"></i>' + text + '</span>';
+  }
+
+  function setBusy(busy) {
+    loadingEl.style.display = busy ? '' : 'none';
+    contentEl.style.display = busy ? 'none' : '';
+  }
+
+  function resetFixButton(btn) {
+    btn.disabled = false;
+    btn.classList.remove('health-fix-btn-loading');
+    btn.innerHTML = FIX_LABEL;
+    lucideIn(btn);
+  }
+
+  function render(DATA) {
+    var health = DATA.health;
+    var tags = DATA.tags;
+    var timestamp = DATA.timestamp;
+    var pad = HvUtils.pad2;
+
+    // --- Summary ---
+    document.getElementById('hd-total-val').textContent = pad(health.current.total);
+    document.getElementById('hd-valid-val').textContent = pad(health.current.valid);
+    document.getElementById('hd-violations-val').textContent = pad(health.current.violations);
+
+    var violCard = document.getElementById('hd-violations');
+    var fixBtn = document.getElementById('hd-fix');
+    if (health.current.violations === 0) {
+      violCard.className = 'kpi-tile kpi-tile-display health-card-good';
+      fixBtn.style.display = 'none';
+    } else {
+      violCard.className = 'kpi-tile kpi-tile-display ' + (health.current.violations <= 5 ? 'health-card-warn' : 'health-card-bad');
+      fixBtn.style.display = '';
+    }
+
+    // --- Issues by rule ---
+    var issuesEl = document.getElementById('hd-issues');
+    var issues = health.top_remaining_issues || [];
+    document.getElementById('hd-issues-count').textContent = '(' + pad(issues.length) + ')';
+    if (issues.length > 0) {
+      issuesEl.innerHTML = issues.map(function(issue) {
+        return '<div class="health-issue-row flex-between">' +
+          '<span class="health-issue-rule">' + issue.rule + '</span>' +
+          '<span class="health-issue-count status-chip status-chip-filled">' + pad(issue.count) + '</span>' +
+          '</div>';
+      }).join('');
+    } else {
+      issuesEl.innerHTML = '<div class="health-empty">' + statusLine('running', 'circle-check', 'All documents are valid') + '</div>';
+    }
+
+    // --- Affected files ---
+    var affectedPanel = document.getElementById('hd-affected-panel');
+    var affectedList = document.getElementById('hd-affected-list');
+    var byFile = health.violations_by_file || {};
+    var files = Object.keys(byFile).sort();
+    if (files.length > 0) {
+      affectedPanel.style.display = '';
+      document.getElementById('hd-affected-count').textContent = '(' + pad(files.length) + ')';
+      affectedList.innerHTML = files.map(function(filePath) {
+        var violationRows = byFile[filePath].map(function(v) {
+          return '<div class="health-affected-violation">' +
+            '<span class="health-affected-rule">' + v.rule + '</span>' +
+            '<span class="health-affected-msg">' + v.message + '</span>' +
+            '</div>';
+        }).join('');
+        return '<div class="health-affected-file">' +
+          '<div class="health-affected-path">' + filePath + '</div>' +
+          violationRows +
+          '</div>';
+      }).join('');
+    } else {
+      affectedPanel.style.display = 'none';
+    }
+
+    // --- Tags ---
+    var summary = tags.summary;
+    var tagStats = [
+      ['Registered', pad(summary.total_tags_in_registry)],
+      ['In use', pad(summary.tags_actively_used)],
+      ['Unused', pad(summary.total_tags_in_registry - summary.tags_actively_used)],
+      ['Avg per doc', summary.avg_tags_per_doc]
+    ];
+    document.getElementById('hd-tag-stats').innerHTML = tagStats.map(function(stat) {
+      return '<div class="kpi-tile kpi-tile-display"><div class="kpi-tile-label">' + stat[0] + '</div><div class="kpi-tile-value">' + stat[1] + '</div></div>';
+    }).join('');
+
+    var coEl = document.getElementById('hd-cooccurrence');
+    if (tags.co_occurrence && tags.co_occurrence.length > 0) {
+      coEl.innerHTML = tags.co_occurrence.slice(0, 12).map(function(pair) {
+        return '<div class="health-tag-row flex-between">' +
+          '<span class="health-tag-pair">' + pair.tags.join(' <span class="health-tag-sep">+</span> ') + '</span>' +
+          '<span class="health-tag-meta">' + pair.count + 'x <span class="health-tag-pct">' + pair.percentage + '%</span></span>' +
+          '</div>';
+      }).join('');
+    } else {
+      coEl.innerHTML = '<div class="health-empty">No co-occurrence data</div>';
+    }
+
+    var underEl = document.getElementById('hd-underused');
+    if (tags.underused && tags.underused.length > 0) {
+      underEl.innerHTML = tags.underused.map(function(t) {
+        return '<div class="health-tag-row flex-between">' +
+          '<span class="health-tag-name">' + t.tag + '</span>' +
+          '<span class="health-tag-meta">' + t.count + ' use' + (t.count !== 1 ? 's' : '') + '</span>' +
+          '</div>';
+      }).join('');
+    } else {
+      underEl.innerHTML = '<div class="health-empty">All tags well-used</div>';
+    }
+
+    var mergeEl = document.getElementById('hd-merge');
+    if (tags.merge_candidates && tags.merge_candidates.length > 0) {
+      mergeEl.innerHTML = tags.merge_candidates.slice(0, 8).map(function(mc) {
+        return '<div class="health-tag-row health-merge-item flex-between">' +
+          '<span class="health-merge-tags">' + mc.tags.join(' &harr; ') + '</span>' +
+          '<span class="health-tag-meta">' + mc.overlap + '</span>' +
+          '</div>';
+      }).join('');
+    } else {
+      mergeEl.innerHTML = '<div class="health-empty">No merge candidates</div>';
+    }
+
+    document.getElementById('hd-timestamp').textContent = timestamp;
+    setBusy(false);
+    lucideIn(contentEl);
+
+    lastResult = { current: health.current, timestamp: timestamp };
+    var ov = window.__controlPanelOverview;
+    if (ov && ov.healthLoaded) ov.healthLoaded(health.current, timestamp);
+  }
+
+  document.getElementById('hd-refresh').addEventListener('click', function() {
+    setBusy(true);
+    fetchData();
+  });
+
+  // Fix button - preview (dry run)
+  document.getElementById('hd-fix').addEventListener('click', function() {
+    var btn = document.getElementById('hd-fix');
+    btn.disabled = true;
+    btn.classList.add('health-fix-btn-loading');
+    btn.innerHTML = '<span class="health-fix-spinner"></span> Scanning...';
+
+    if (!window.pywebview || !window.pywebview.api || !window.pywebview.api.fix_violations) {
+      resetFixButton(btn);
+      showFixPanel('error', 'Bridge method not available. Restart the Hypervisor app.');
+      return;
+    }
+
+    window.pywebview.api.fix_violations(true).then(function(result) {
+      resetFixButton(btn);
+      if (!result.ok) {
+        showFixPanel('error', 'Error: ' + (result.error || 'unknown'));
+        return;
+      }
+      if (result.needs_migration === 0) {
+        showFixPanel('clean', null, result);
+        return;
+      }
+      showFixPanel('preview', null, result);
+    }).catch(function(err) {
+      resetFixButton(btn);
+      showFixPanel('error', 'Bridge error: ' + (err.message || err));
+    });
+  });
+
+  // Apply button (dry_run=false)
+  document.getElementById('hd-fix-apply').addEventListener('click', function() {
+    var btn = document.getElementById('hd-fix-apply');
+    btn.disabled = true;
+    btn.textContent = 'Applying...';
+
+    window.pywebview.api.fix_violations(false).then(function(result) {
+      btn.disabled = false;
+      btn.innerHTML = APPLY_LABEL;
+      lucideIn(btn);
+      if (!result.ok) {
+        showFixPanel('error', 'Error applying fixes: ' + (result.error || 'unknown'));
+        return;
+      }
+      showFixPanel('applied', null, result);
+      setTimeout(function() {
+        setBusy(true);
+        document.getElementById('hd-fix-panel').style.display = 'none';
+        fetchData();
+      }, 2000);
+    });
+  });
+
+  document.getElementById('hd-fix-dismiss').addEventListener('click', function() {
+    document.getElementById('hd-fix-panel').style.display = 'none';
+  });
+
+  function showFixPanel(mode, message, result) {
+    var panel = document.getElementById('hd-fix-panel');
+    var summary = document.getElementById('hd-fix-summary');
+    var details = document.getElementById('hd-fix-details');
+    var note = document.getElementById('hd-fix-note');
+    var applyBtn = document.getElementById('hd-fix-apply');
+
+    panel.style.display = '';
+    applyBtn.style.display = 'none';
+    summary.innerHTML = '';
+    details.innerHTML = '';
+    note.innerHTML = '';
+
+    if (mode === 'error') {
+      summary.innerHTML = '<div class="health-fix-error">' + statusLine('error', 'circle-x', message) + '</div>';
+    } else if (mode === 'clean') {
+      summary.innerHTML = '<div class="health-fix-clean">' + statusLine('running', 'circle-check', 'No auto-fixable metadata issues found.') + '</div>';
+      if (result && result.remaining_violations && result.remaining_violations.length > 0) {
+        var count = result.total_violations;
+        note.innerHTML = '<div class="health-fix-manual">' +
+          statusLine('warn', 'triangle-alert', count + ' violation' + (count !== 1 ? 's' : '') + ' need manual fixes') +
+          '<ul class="health-fix-manual-list">' +
+          result.remaining_violations.map(function(v) {
+            return '<li><span class="health-fix-manual-rule">' + v.rule + '</span> <span class="health-fix-manual-msg">' + v.message + '</span></li>';
+          }).join('') +
+          '</ul></div>';
+      }
+    } else if (mode === 'preview') {
+      applyBtn.style.display = '';
+      summary.innerHTML =
+        '<div class="health-fix-stat">' +
+        '<strong>' + result.needs_migration + '</strong> document' + (result.needs_migration !== 1 ? 's' : '') + ' can be auto-fixed ' +
+        '(' + result.total_changes + ' total change' + (result.total_changes !== 1 ? 's' : '') + ')' +
+        '</div>';
+      if (result.change_breakdown && result.change_breakdown.length > 0) {
+        details.innerHTML = '<div class="health-fix-breakdown">' +
+          result.change_breakdown.map(function(cb) {
+            return '<div class="health-fix-breakdown-row">' +
+              '<span class="health-fix-type">' + cb.type + '</span>' +
+              '<span class="health-fix-count">' + cb.count + '</span>' +
+              '</div>';
+          }).join('') +
+          '</div>';
+      }
+      if (result.results && result.results.length > 0) {
+        var fileList = result.results.slice(0, 10).map(function(r) {
+          return '<div class="health-fix-file">' +
+            '<span class="health-fix-file-path">' + r.path + '</span>' +
+            '<span class="health-fix-file-changes">' + r.changes.length + ' change' + (r.changes.length !== 1 ? 's' : '') + '</span>' +
+            '</div>';
+        }).join('');
+        if (result.results.length > 10) {
+          fileList += '<div class="health-fix-more">+ ' + (result.results.length - 10) + ' more files</div>';
+        }
+        details.innerHTML += '<div class="health-fix-files">' + fileList + '</div>';
+      }
+      note.innerHTML = '<div class="health-fix-warning">' +
+        statusLine('warn', 'triangle-alert', 'Fixes Date to Created, a missing Updated, bold to dash format, and date normalization.') +
+        '</div>';
+    } else if (mode === 'applied') {
+      summary.innerHTML = '<div class="health-fix-success">' + statusLine('running', 'circle-check',
+        'Fixed ' + result.needs_migration + ' document' + (result.needs_migration !== 1 ? 's' : '') +
+        ' (' + result.total_changes + ' change' + (result.total_changes !== 1 ? 's' : '') + '). Refreshing...') + '</div>';
+    }
+    lucideIn(panel);
+  }
+
+  function showError(result) {
+    loadingEl.innerHTML = '<section class="dashboard-card"><div class="cp-empty">' +
+      statusLine('error', 'circle-x', 'Error: ' + (result.error || 'unknown')) + '</div></section>';
+    lucideIn(loadingEl);
+  }
+
+  function fetchData() {
+    var run = function() {
+      window.pywebview.api.refresh_health_dashboard().then(function(result) {
+        if (result.ok) render(result); else showError(result);
+      });
+    };
+    if (window.pywebview && window.pywebview.api) run();
+    else window.addEventListener('pywebviewready', run, { once: true });
+  }
+
+  // Loads once, the first time the Health tab shows or the Overview asks for it.
+  var healthLoaded = false;
+  var lastResult = null;
+  window.__controlPanelHealth = {
+    show: function() {
+      if (healthLoaded) return;
+      healthLoaded = true;
+      fetchData();
+    },
+    last: function() { return lastResult; }
+  };
+})();
+</script>
+
+<script>
+(function() {
+  "use strict";
+  // Overview tab: app run state, MCP service, log error counts, and the latest health result.
+  var APP_POLL_MS = 5000;
+  var MAX_ISSUES = 8;
+  var LOG_KEY = { mcp: "mcp-server" };
+  var STATUS = {
+    running: { icon: "circle-check", label: "Running" },
+    stopped: { icon: "circle-minus", label: "Stopped" },
+    crashed: { icon: "circle-x", label: "Crashed" },
+    error: { icon: "circle-x", label: "Error" },
+    warn: { icon: "triangle-alert", label: "Warning" }
+  };
+
+  if (window.__controlPanelOverview && window.__controlPanelOverview.stop) {
+    window.__controlPanelOverview.stop();
+  }
+  var pollTimer = null;
+  var isVisible = false;
+  var stopped = false;
+
+  function el(id) { return document.getElementById(id); }
+  function pad(n) { return HvUtils.pad2(n); }
+
+  function esc(text) {
+    return String(text == null ? "" : text)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function statusHtml(state, label) {
+    var key = STATUS[state] ? state : "stopped";
+    return '<span class="cp-status cp-status-' + key + '"><i data-lucide="' + STATUS[key].icon +
+      '" class="cp-status-icon"></i>' + esc(label || STATUS[key].label) + '</span>';
+  }
+
+  function lucideIn(root) {
+    if (window.lucide && root) lucide.createIcons({ nodes: Array.prototype.slice.call(root.querySelectorAll("i[data-lucide]")) });
+  }
+
+  function formatUptime(seconds) {
+    if (typeof seconds !== "number" || seconds < 0) return "-";
+    var mins = Math.floor(seconds / 60), hours = Math.floor(mins / 60), days = Math.floor(hours / 24);
+    if (days) return days + "d " + (hours % 24) + "h";
+    if (hours) return hours + "h " + (mins % 60) + "m";
+    if (mins) return mins + "m";
+    return Math.floor(seconds) + "s";
+  }
+
+  function clockNow() {
+    var d = new Date();
+    return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+
+  function severityOf(level) {
+    if (level === "error" || level === "critical" || level === "fatal") return "error";
+    if (level === "warn" || level === "warning") return "warn";
+    return null;
+  }
+
+  // --- Apps ---
+  // Marks the KPI tile holding the given value element as needing attention.
+  function warnTile(id, on) {
+    var node = el(id);
+    var tile = node && node.closest(".kpi-tile");
+    if (tile) tile.classList.toggle("kpi-tile-warn", !!on);
+  }
+
+  function renderApps(rows) {
+    var body = el("cp-ov-apps");
+    if (!body) return;
+    var apps = rows.filter(function(r) { return r.kind !== "service"; });
+    var mcp = rows.filter(function(r) { return r.id === "mcp"; })[0];
+    var running = apps.filter(function(r) { return r.state === "running"; }).length;
+    var crashed = apps.filter(function(r) { return r.state === "crashed"; }).length;
+
+    el("cp-ov-running").textContent = pad(running) + " / " + pad(apps.length);
+    warnTile("cp-ov-running", crashed > 0);
+    el("cp-ov-running-meta").innerHTML = crashed
+      ? statusHtml("crashed", pad(crashed) + " crashed")
+      : esc(pad(apps.length - running) + " stopped");
+    var mcpUp = !!mcp && mcp.state === "running";
+    var mcpMeta = el("cp-ov-mcp-meta");
+    el("cp-ov-mcp").textContent = mcp ? (mcpUp ? "1" : "0") : "-";
+    warnTile("cp-ov-mcp", !!mcp && !mcpUp);
+    mcpMeta.innerHTML = !mcp ? ""
+      : mcpUp ? esc("Running" + (mcp.pid ? ", PID " + mcp.pid : ""))
+      : statusHtml("warn", mcp.state === "crashed" ? "Crashed" : "Stopped");
+    lucideIn(mcpMeta);
+    el("cp-ov-apps-count").textContent = "(" + pad(rows.length) + ")";
+
+    body.innerHTML = rows.map(function(r) {
+      var logKey = LOG_KEY[r.id] || r.id;
+      return '<tr class="cp-table-row-link" tabindex="0" data-cp-logs="' + esc(logKey) + '">' +
+        '<td class="cp-table-name">' + esc(r.label || r.id) + '</td>' +
+        '<td>' + statusHtml(r.state) + '</td>' +
+        '<td class="cp-table-num">' + (r.pid ? esc(r.pid) : "-") + '</td>' +
+        '<td class="cp-table-num">' + formatUptime(r.uptime) + '</td>' +
+        '</tr>';
+    }).join("");
+    lucideIn(body);
+    el("cp-ov-updated").textContent = clockNow();
+  }
+
+  function renderAppsError(message) {
+    var body = el("cp-ov-apps");
+    if (!body) return;
+    body.innerHTML = '<tr><td colspan="4" class="cp-empty">' + statusHtml("error", message) + '</td></tr>';
+    lucideIn(body);
+  }
+
+  function pollApps() {
+    if (stopped) return;
+    if (!window.pywebview || !window.pywebview.api || !window.pywebview.api.app_status) {
+      setTimeout(pollApps, 300);
+      return;
+    }
+    window.pywebview.api.app_status().then(function(rows) {
+      if (stopped) return;
+      if (Array.isArray(rows)) renderApps(rows); else renderAppsError("Run state unavailable");
+    }, function() {
+      if (!stopped) renderAppsError("Run state unavailable");
+    });
+  }
+
+  function startPolling() {
+    if (pollTimer || stopped) return;
+    pollApps();
+    pollTimer = setInterval(pollApps, APP_POLL_MS);
+  }
+
+  function stopPolling() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  // --- Logs ---
+  function logsChanged(lines) {
+    if (stopped) return;
+    var errors = 0, warns = 0, recent = [];
+    for (var i = lines.length - 1; i >= 0; i--) {
+      var entry = lines[i];
+      if (entry.continuation) continue;
+      var sev = severityOf(entry.level);
+      if (!sev) continue;
+      if (sev === "error") errors++; else warns++;
+      if (recent.length < MAX_ISSUES) recent.push({ entry: entry, sev: sev });
+    }
+    el("cp-ov-errors").textContent = pad(errors);
+    warnTile("cp-ov-errors", errors > 0);
+    el("cp-ov-errors-meta").textContent = pad(warns) + " warnings in " + lines.length + " lines";
+    el("cp-ov-issues-count").textContent = "(" + pad(errors + warns) + ")";
+
+    var body = el("cp-ov-issues");
+    if (!recent.length) {
+      body.innerHTML = '<tr><td colspan="4" class="cp-empty">' + statusHtml("running", "No errors or warnings") + '</td></tr>';
+    } else {
+      body.innerHTML = recent.map(function(item) {
+        var e = item.entry;
+        var time = (e.timestamp || "").replace("T", " ").slice(5, 19);
+        return '<tr class="cp-table-row-link" tabindex="0" data-cp-logs="' + esc(e.source) + '">' +
+          '<td class="cp-table-num">' + esc(time) + '</td>' +
+          '<td class="cp-table-num">' + esc(e.source) + '</td>' +
+          '<td>' + statusHtml(item.sev, item.sev === "error" ? "Error" : "Warning") + '</td>' +
+          '<td class="cp-table-message" title="' + esc(e.message) + '">' + esc(e.message) + '</td>' +
+          '</tr>';
+      }).join("");
+    }
+    lucideIn(body);
+  }
+
+  // --- Health ---
+  function healthLoaded(current, timestamp) {
+    if (stopped || !current) return;
+    var value = el("cp-ov-health");
+    var meta = el("cp-ov-health-meta");
+    value.textContent = pad(current.violations);
+    warnTile("cp-ov-health", current.violations > 0);
+    meta.innerHTML = current.violations
+      ? statusHtml("warn", "of " + pad(current.total) + " docs")
+      : statusHtml("running", "All " + pad(current.total) + " valid");
+    lucideIn(meta);
+  }
+
+  function runHealthCheck() {
+    var meta = el("cp-ov-health-meta");
+    if (meta) meta.textContent = "Checking...";
+    if (window.__controlPanelHealth) window.__controlPanelHealth.show();
+  }
+
+  // --- Actions ---
+  function openLogs(key) {
+    if (window.__controlPanel && window.__controlPanel.select) window.__controlPanel.select("logs");
+    if (key && window.__logViewer && window.__logViewer.focusSource) window.__logViewer.focusSource(key);
+  }
+
+  function onClick(ev) {
+    var t = ev.target;
+    if (!t || !t.closest || !t.closest("#cp-pane-overview")) return;
+    var logLink = t.closest("[data-cp-logs]");
+    if (logLink) { openLogs(logLink.getAttribute("data-cp-logs")); return; }
+    if (t.closest("#cp-ov-open-logs")) { openLogs(null); return; }
+    if (t.closest("#cp-ov-refresh")) { pollApps(); return; }
+    if (t.closest("#cp-ov-health-run")) { runHealthCheck(); return; }
+  }
+
+  function setVisible(visible) {
+    isVisible = !!visible;
+    if (isVisible) startPolling(); else stopPolling();
+  }
+
+  function stop() {
+    stopped = true;
+    stopPolling();
+  }
+
+  window.__controlPanelOverview = {
+    stop: stop,
+    setVisible: setVisible,
+    logsChanged: logsChanged,
+    healthLoaded: healthLoaded,
+    onClick: onClick
+  };
+
+  if (!window.__controlPanelOverviewDelegated) {
+    window.__controlPanelOverviewDelegated = true;
+    document.addEventListener("click", function(ev) {
+      var ov = window.__controlPanelOverview;
+      if (ov && ov.onClick) ov.onClick(ev);
+    });
+    // Enter or Space on a focused row (not a button inside it) opens its logs, like a click.
+    document.addEventListener("keydown", function(ev) {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      var row = ev.target;
+      if (!row || !row.matches || !row.matches("tr[data-cp-logs]")) return;
+      ev.preventDefault();
+      row.click();
+    });
+  }
+  if (!window.__controlPanelOverviewTeardownHooked && window.__router && window.__router.onNavigate) {
+    window.__controlPanelOverviewTeardownHooked = true;
+    window.__router.onNavigate(function() {
+      if (window.__controlPanelOverview && window.__controlPanelOverview.stop) window.__controlPanelOverview.stop();
+    }, null);
+  }
+
+  // Pick up anything the Logs and Health scripts already loaded.
+  if (window.__logViewer && window.__logViewer.entries) logsChanged(window.__logViewer.entries());
+  var health = window.__controlPanelHealth && window.__controlPanelHealth.last && window.__controlPanelHealth.last();
+  if (health) healthLoaded(health.current, health.timestamp);
+})();
+</script>
+
+<script>
+(function() {
+  "use strict";
+  // Apps tab: run state per app and service, with launch, stop, restart, rebuild, test, and folder actions.
+  var POLL_MS = 5000;
+  var LOG_KEY = { mcp: "mcp-server", rag: "rag" };
+  var ACTIONS = [
+    { key: "launch", icon: "play", label: "Launch" },
+    { key: "stop", icon: "square", label: "Stop" },
+    { key: "restart", icon: "rotate-cw", label: "Restart" },
+    { key: "build", icon: "hammer", label: "Rebuild" },
+    { key: "test", icon: "flask-conical", label: "Run tests" },
+    { key: "folder", icon: "folder-open", label: "Open folder" }
+  ];
+  var BUSY_LABEL = { launch: "Launching...", stop: "Stopping...", restart: "Restarting...", build: "Rebuilding...", test: "Testing..." };
+  var STATE = {
+    running: { icon: "circle-check", label: "Running" },
+    stopped: { icon: "circle-minus", label: "Stopped" },
+    crashed: { icon: "circle-x", label: "Crashed" }
+  };
+
+  if (window.__controlPanelApps && window.__controlPanelApps.stop) window.__controlPanelApps.stop();
+  var pollTimer = null;
+  var stopped = false;
+  var rows = [];
+  var rag = null;
+  var icons = null;
+  var busy = {};
+  var results = {};
+
+  function el(id) { return document.getElementById(id); }
+  function api() { return window.pywebview && window.pywebview.api; }
+  function pad(n) { return HvUtils.pad2(n); }
+
+  function esc(text) {
+    return String(text == null ? "" : text)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // Lucide glyph plus label, colored by kind (running, stopped, crashed, error, live).
+  function chip(kind, icon, label, spin) {
+    return '<span class="cp-status cp-status-' + kind + (spin ? " cp-status-spin" : "") + '">' +
+      '<i data-lucide="' + icon + '" class="cp-status-icon"></i>' + esc(label) + '</span>';
+  }
+
+  function stateChip(state) {
+    var info = STATE[state] || STATE.stopped;
+    return chip(STATE[state] ? state : "stopped", info.icon, info.label);
+  }
+
+  function lucideIn(root) {
+    if (window.lucide && root) lucide.createIcons({ nodes: Array.prototype.slice.call(root.querySelectorAll("i[data-lucide]")) });
+  }
+
+  function toast(variant, message) {
+    if (window.__hypervisorToast) window.__hypervisorToast({ variant: variant, icon: variant === "error" ? "circle-x" : "circle-check", message: message });
+  }
+
+  function formatUptime(seconds) {
+    if (typeof seconds !== "number" || seconds < 0) return "-";
+    var mins = Math.floor(seconds / 60), hours = Math.floor(mins / 60), days = Math.floor(hours / 24);
+    if (days) return days + "d " + (hours % 24) + "h";
+    if (hours) return hours + "h " + (mins % 60) + "m";
+    if (mins) return mins + "m";
+    return Math.floor(seconds) + "s";
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes) return "0 MB";
+    return (bytes / 1048576).toFixed(1) + " MB";
+  }
+
+  function clockNow() {
+    var d = new Date();
+    return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+
+  // Which actions a row offers; the rest render disabled so the columns stay aligned.
+  function allowed(row) {
+    var up = row.state === "running";
+    if (row.id === "mcp") return { launch: !up, stop: up, restart: up, folder: true };
+    if (row.is_self) return { build: row.has_build, test: row.has_test, folder: true };
+    return { launch: true, stop: up, restart: up, build: row.has_build, test: row.has_test, folder: true };
+  }
+
+  function actionLabel(row, action) {
+    if (action.key === "launch" && row.id !== "mcp" && row.state === "running") return "Focus window";
+    if (row.is_self && (action.key === "launch" || action.key === "stop" || action.key === "restart")) return action.label + " (this window)";
+    return action.label;
+  }
+
+  function actionsHtml(row) {
+    var can = allowed(row);
+    var isBusy = !!busy[row.id];
+    return '<div class="cp-row-actions">' + ACTIONS.map(function(action) {
+      var label = actionLabel(row, action);
+      var off = isBusy || !can[action.key];
+      return '<button class="icon-button" type="button" data-cp-app="' + esc(row.id) + '" data-cp-app-action="' + action.key + '"' +
+        ' aria-label="' + esc(label + " " + (row.label || row.id)) + '" data-tooltip="' + esc(label) + '"' + (off ? " disabled" : "") + '>' +
+        '<i data-lucide="' + action.icon + '" class="icon-button-glyph"></i></button>';
+    }).join("") + '</div>';
+  }
+
+  function nameHtml(row, glyph) {
+    var mark = icons && icons[row.id] ? icons[row.id] : '<i data-lucide="' + glyph + '" class="cp-app-glyph"></i>';
+    return '<span class="cp-app-name">' + mark + esc(row.label || row.id) + '</span>';
+  }
+
+  function detailHtml(row) {
+    if (busy[row.id]) return chip("live", "loader-circle", BUSY_LABEL[busy[row.id]] || "Working...", true);
+    if (row.last_error) return '<span title="' + esc(row.last_error) + '">' + chip("error", "circle-x", row.last_error) + '</span>';
+    return "-";
+  }
+
+  function resultHtml(id) {
+    var res = results[id];
+    if (!res) return "";
+    var noun = res.which === "test" ? "Tests" : "Build";
+    var summary = res.error && res.exit_code == null
+      ? noun + " failed: " + res.error
+      : noun + (res.ok ? " passed" : " failed") + ", exit " + res.exit_code + " in " + res.seconds + "s";
+    var body = res.open && res.output ? '<pre class="cp-apps-output" data-cp-app-output="' + esc(id) + '">' + esc(res.output) + '</pre>' : "";
+    return '<tr class="cp-apps-result"><td colspan="6">' +
+      '<div class="cp-apps-result-head">' +
+      chip(res.ok ? "running" : "error", res.ok ? "circle-check" : "circle-x", summary) +
+      (res.output ? '<button class="cp-link" type="button" data-cp-app="' + esc(id) + '" data-cp-app-action="toggle">' + (res.open ? "Hide output" : "Show output") + '</button>' : "") +
+      '<button class="cp-link" type="button" data-cp-app="' + esc(id) + '" data-cp-app-action="dismiss">Dismiss</button>' +
+      '</div>' + body + '</td></tr>';
+  }
+
+  function ragRowHtml() {
+    if (!rag) return "";
+    var status, detail;
+    if (!rag.ok) {
+      status = chip("error", "circle-x", "Unreadable");
+      detail = '<span title="' + esc(rag.error) + '">' + chip("error", "circle-x", rag.error || "Unreadable") + '</span>';
+    } else if (!rag.exists) {
+      status = stateChip("stopped");
+      detail = "No index yet";
+    } else {
+      status = chip("running", "circle-check", "Indexed");
+      detail = esc(rag.documents + " docs, " + rag.chunks + " chunks, " + formatBytes(rag.db_bytes) +
+        (rag.last_indexed ? ", last " + rag.last_indexed.replace("T", " ") : ""));
+    }
+    return '<tr class="cp-table-row-link" tabindex="0" data-cp-logs="' + LOG_KEY.rag + '">' +
+      '<td class="cp-table-name">' + nameHtml({ id: "rag", label: "RAG index" }, "brain") + '</td>' +
+      '<td>' + status + '</td><td class="cp-table-num">-</td><td class="cp-table-num">-</td>' +
+      '<td class="cp-table-message cp-apps-detail">' + detail + '</td><td></td></tr>';
+  }
+
+  // Captures focus and output scroll so a poll re-render does not jump.
+  function snapshot(body) {
+    var active = document.activeElement;
+    var state = { scroll: {} };
+    if (active && body.contains(active)) {
+      state.app = active.getAttribute("data-cp-app");
+      state.action = active.getAttribute("data-cp-app-action");
+      state.logs = active.getAttribute("data-cp-logs");
+    }
+    body.querySelectorAll("[data-cp-app-output]").forEach(function(pre) {
+      state.scroll[pre.getAttribute("data-cp-app-output")] = pre.scrollTop;
+    });
+    return state;
+  }
+
+  function restore(body, state) {
+    Object.keys(state.scroll).forEach(function(id) {
+      var pre = body.querySelector('[data-cp-app-output="' + id + '"]');
+      if (pre) pre.scrollTop = state.scroll[id];
+    });
+    var target = null;
+    if (state.app && state.action) target = body.querySelector('[data-cp-app="' + state.app + '"][data-cp-app-action="' + state.action + '"]');
+    else if (state.logs) target = body.querySelector('tr[data-cp-logs="' + state.logs + '"]');
+    if (target && !target.disabled) target.focus();
+  }
+
+  function render() {
+    var body = el("cp-apps-rows");
+    if (!body || !rows.length) return;
+    var saved = snapshot(body);
+    body.innerHTML = rows.map(function(row) {
+      var logKey = LOG_KEY[row.id] || row.id;
+      return '<tr class="cp-table-row-link" tabindex="0" data-cp-logs="' + esc(logKey) + '">' +
+        '<td class="cp-table-name">' + nameHtml(row, row.id === "mcp" ? "server" : "app-window") + '</td>' +
+        '<td>' + stateChip(row.state) + '</td>' +
+        '<td class="cp-table-num">' + (row.pid ? esc(row.pid) : "-") + '</td>' +
+        '<td class="cp-table-num">' + formatUptime(row.uptime) + '</td>' +
+        '<td class="cp-table-message cp-apps-detail">' + detailHtml(row) + '</td>' +
+        '<td>' + actionsHtml(row) + '</td>' +
+        '</tr>' + resultHtml(row.id);
+    }).join("") + ragRowHtml();
+    lucideIn(body);
+    restore(body, saved);
+    el("cp-apps-count").textContent = "(" + pad(rows.length + (rag ? 1 : 0)) + ")";
+    el("cp-apps-updated").textContent = clockNow();
+  }
+
+  function renderError(message) {
+    var body = el("cp-apps-rows");
+    if (!body) return;
+    body.innerHTML = '<tr><td colspan="6" class="cp-empty">' + chip("error", "circle-x", message) + '</td></tr>';
+    lucideIn(body);
+  }
+
+  function poll() {
+    if (stopped) return;
+    var bridge = api();
+    if (!bridge || !bridge.app_status) { setTimeout(poll, 300); return; }
+    if (!icons && bridge.app_icons) {
+      icons = {};
+      bridge.app_icons().then(function(map) { icons = map || {}; render(); }, function() {});
+    }
+    var ragDone = bridge.rag_status ? bridge.rag_status().then(function(status) { rag = status; }, function() { rag = null; }) : Promise.resolve();
+    bridge.app_status().then(function(list) {
+      return ragDone.then(function() {
+        if (stopped) return;
+        if (Array.isArray(list)) { rows = list; render(); } else renderError("Run state unavailable");
+      });
+    }, function() { if (!stopped) renderError("Run state unavailable"); });
+  }
+
+  function rowById(id) {
+    return rows.filter(function(row) { return row.id === id; })[0];
+  }
+
+  function call(method, id) {
+    var bridge = api();
+    if (!bridge || !bridge[method]) return Promise.reject(new Error(method + " unavailable"));
+    return id == null ? bridge[method]() : bridge[method](id);
+  }
+
+  function lifecycle(row, key) {
+    var name = row.label || row.id;
+    if (row.id === "mcp") {
+      return call({ launch: "mcp_start", stop: "mcp_stop", restart: "mcp_restart" }[key]);
+    }
+    if (key === "launch") return call("launch_app", row.id);
+    if (key === "stop") return call("stop_app", row.id);
+    return call("stop_app", row.id).then(function(res) {
+      if (res && res.ok === false) return res;
+      return call("launch_app", row.id);
+    }).then(function(res) {
+      if (res && res.ok !== false) toast("success", name + " restarted");
+      return res;
+    });
+  }
+
+  function runCommand(row, key) {
+    return call(key === "build" ? "rebuild_app" : "run_app_tests", row.id).then(function(res) {
+      res = res || { ok: false, error: "No result" };
+      results[row.id] = {
+        which: key, ok: !!res.ok, exit_code: res.exit_code, seconds: res.seconds,
+        output: res.output || "", error: res.error, open: !res.ok
+      };
+      return res;
+    });
+  }
+
+  function act(id, key) {
+    var row = rowById(id);
+    if (key === "toggle") { if (results[id]) { results[id].open = !results[id].open; render(); } return; }
+    if (key === "dismiss") { delete results[id]; render(); return; }
+    if (!row || busy[id]) return;
+    if (key === "folder") {
+      call("open_app_folder", id).then(function(res) {
+        if (res && res.ok === false) toast("error", res.error || "Could not open folder");
+      }, function(err) { toast("error", String(err)); });
+      return;
+    }
+    busy[id] = key;
+    render();
+    var work = (key === "build" || key === "test") ? runCommand(row, key) : lifecycle(row, key);
+    work.then(function(res) {
+      if (res && res.ok === false && res.error && key !== "build" && key !== "test") toast("error", (row.label || id) + ": " + res.error);
+    }, function(err) {
+      toast("error", (row.label || id) + ": " + String(err && err.message || err));
+    }).then(function() {
+      delete busy[id];
+      if (!stopped) poll();
+    });
+  }
+
+  function openLogs(key) {
+    if (window.__controlPanel && window.__controlPanel.select) window.__controlPanel.select("logs");
+    if (key && window.__logViewer && window.__logViewer.focusSource) window.__logViewer.focusSource(key);
+  }
+
+  function onClick(ev) {
+    var t = ev.target;
+    if (!t || !t.closest || !t.closest("#cp-pane-apps")) return;
+    var button = t.closest("[data-cp-app-action]");
+    if (button) { if (!button.disabled) act(button.getAttribute("data-cp-app"), button.getAttribute("data-cp-app-action")); return; }
+    if (t.closest("#cp-apps-refresh")) { poll(); return; }
+    var row = t.closest("tr[data-cp-logs]");
+    if (row) openLogs(row.getAttribute("data-cp-logs"));
+  }
+
+  function setVisible(visible) {
+    if (visible && !pollTimer && !stopped) { poll(); pollTimer = setInterval(poll, POLL_MS); }
+    if (!visible && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  function stop() {
+    stopped = true;
+    setVisible(false);
+  }
+
+  window.__controlPanelApps = { stop: stop, setVisible: setVisible, onClick: onClick };
+
+  if (!window.__controlPanelAppsDelegated) {
+    window.__controlPanelAppsDelegated = true;
+    document.addEventListener("click", function(ev) {
+      var apps = window.__controlPanelApps;
+      if (apps && apps.onClick) apps.onClick(ev);
+    });
+  }
+  if (!window.__controlPanelAppsTeardownHooked && window.__router && window.__router.onNavigate) {
+    window.__controlPanelAppsTeardownHooked = true;
+    window.__router.onNavigate(function() {
+      if (window.__controlPanelApps && window.__controlPanelApps.stop) window.__controlPanelApps.stop();
+    }, null);
+  }
+})();
+</script>
+
+<script>
+(function() {
+  "use strict";
+  // Shows the tab named in the URL hash (default Overview) and keeps the hash in sync.
+  var PANELS = ["overview", "apps", "logs", "health"];
+  var root = document.querySelector(".control-panel");
+  if (!root) return;
+
+  function panelFromHash() {
+    var key = (window.location.hash || "").replace(/^#/, "");
+    return PANELS.indexOf(key) === -1 ? "overview" : key;
+  }
+
+  function show(key) {
+    root.querySelectorAll(".control-panel-tab").forEach(function(tab) {
+      var on = tab.getAttribute("data-panel") === key;
+      tab.classList.toggle("nav-tab-active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+    });
+    root.querySelectorAll(".control-panel-pane").forEach(function(pane) {
+      pane.hidden = pane.getAttribute("data-panel") !== key;
+    });
+    // Logs keep polling on Overview, which reads their errors and warnings.
+    if (window.__logViewer && window.__logViewer.setHidden) {
+      window.__logViewer.setHidden(key !== "overview" && key !== "logs");
+    }
+    if (window.__controlPanelOverview && window.__controlPanelOverview.setVisible) {
+      window.__controlPanelOverview.setVisible(key === "overview");
+    }
+    if (window.__controlPanelApps && window.__controlPanelApps.setVisible) {
+      window.__controlPanelApps.setVisible(key === "apps");
+    }
+    if (key === "health" && window.__controlPanelHealth) {
+      window.__controlPanelHealth.show();
+    }
+    if (key === "logs") fitLogs();
+  }
+
+  // Sizes the Logs card so the whole page ends at the viewport bottom; the stream scrolls inside.
+  var logCard = root.querySelector(".log-viewer-layout");
+  function fitLogs() {
+    if (!logCard || logCard.offsetParent === null) return;
+    // Oversize first so the page overflows and the space below the card can be measured.
+    logCard.style.setProperty("--log-fit-height", "200vh");
+    var docTop = 0;
+    for (var node = logCard; node; node = node.offsetParent) docTop += node.offsetTop;
+    var doc = document.documentElement;
+    var below = doc.scrollHeight - (docTop + logCard.offsetHeight);
+    var fit = Math.floor(doc.clientHeight - docTop - below);
+    logCard.style.setProperty("--log-fit-height", fit + "px");
+    // Trims any overflow the estimate missed (margins, rounding) so the page itself never scrolls.
+    var over = doc.scrollHeight - doc.clientHeight;
+    if (over > 0) logCard.style.setProperty("--log-fit-height", (fit - over) + "px");
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+  }
+  var fitFrame = 0;
+  window.addEventListener("resize", function onResize() {
+    if (!document.contains(root)) { window.removeEventListener("resize", onResize); return; }
+    cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(fitLogs);
+  });
+  window.addEventListener("load", fitLogs);
+
+  // Selects a tab and records it in the URL hash.
+  function select(key) {
+    if (PANELS.indexOf(key) === -1) return;
+    history.replaceState(history.state, "", window.location.pathname + "#" + key);
+    show(key);
+  }
+
+  root.querySelector(".control-panel-tabs").addEventListener("click", function(ev) {
+    var tab = ev.target.closest(".control-panel-tab");
+    if (tab) select(tab.getAttribute("data-panel"));
+  });
+
+  window.__controlPanel = { select: select };
+  show(panelFromHash());
+})();
+</script>

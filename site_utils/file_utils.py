@@ -2,6 +2,7 @@
 File collection, path helpers, and naming utilities.
 """
 
+import functools
 import logging
 import re
 from pathlib import Path, PurePosixPath
@@ -9,6 +10,26 @@ from pathlib import Path, PurePosixPath
 from .config import HYPERSPACE_ROOT, SKIP_DIRS, SKIP_FILES, CATEGORY_LABELS, humanize
 
 logger = logging.getLogger("hypervisor")
+
+
+# Text of files already read, keyed by path and invalidated by mtime/size.
+_md_cache: dict[str, tuple[int, int, str]] = {}
+
+
+def posix_rel(rel) -> str:
+    """Relative path as a forward-slash string."""
+    return str(rel).replace("\\", "/")
+
+
+def under_prefix(rel_posix: str, prefix: str) -> bool:
+    """True when rel_posix is prefix itself or nested below it ('' matches all)."""
+    return not prefix or rel_posix == prefix or rel_posix.startswith(prefix + "/")
+
+
+def norm_prefix(dir_prefix) -> str:
+    """Normalize a directory prefix the way PurePosixPath does; root is ''."""
+    s = str(PurePosixPath(dir_prefix)) if dir_prefix else ""
+    return "" if s == "." else s
 
 
 def read_md(path: Path, warn: bool = True) -> str:
@@ -19,9 +40,15 @@ def read_md(path: Path, warn: bool = True) -> str:
     files are discoverable without crashing the build. A leading UTF-8
     byte-order mark is dropped so it never reaches the renderer or an edit.
     """
+    key = str(path)
+    st = path.stat()
+    cached = _md_cache.get(key)
+    if cached and cached[0] == st.st_mtime_ns and cached[1] == st.st_size:
+        return cached[2]
     text = path.read_text(encoding="utf-8", errors="replace").lstrip("﻿")
     if warn and "\ufffd" in text:
         logger.warning("encoding issue (non-UTF-8 bytes replaced): %s", path)
+    _md_cache[key] = (st.st_mtime_ns, st.st_size, text)
     return text
 
 
@@ -88,6 +115,12 @@ def get_title(md_text: str, fallback: str) -> str:
 
 
 def extract_dates(md_text: str) -> dict[str, str | None]:
+    """Extract Created/Updated/Date metadata from markdown text (memoized)."""
+    return dict(_extract_dates_cached(md_text))
+
+
+@functools.lru_cache(maxsize=4096)
+def _extract_dates_cached(md_text: str) -> dict[str, str | None]:
     """Extract Created/Updated/Date metadata from markdown text.
 
     Returns dict with 'created' and 'updated' keys (datetime strings or None).
@@ -181,16 +214,8 @@ def display_date(datetime_str: str) -> str:
 
 def count_docs_under(files: list[Path], dir_prefix: str) -> int:
     """Count total .md documents under a directory prefix."""
-    prefix = PurePosixPath(dir_prefix)
-    count = 0
-    for rel in files:
-        p = PurePosixPath(str(rel).replace("\\", "/"))
-        try:
-            p.relative_to(prefix)
-            count += 1
-        except ValueError:
-            pass
-    return count
+    prefix = norm_prefix(dir_prefix)
+    return sum(1 for rel in files if under_prefix(posix_rel(rel), prefix))
 
 
 def get_dir_snippet(root: Path, dir_prefix: str, max_len: int = 120) -> str:

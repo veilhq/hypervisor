@@ -106,7 +106,7 @@
           document.activeElement.tagName !== "TEXTAREA" &&
           !overlay.classList.contains("visible")) {
         if (window.pywebview && window.pywebview.api) {
-          window.location.href = "/_utils/log-viewer/index.html";
+          window.location.href = "/_utils/control-panel/index.html#logs";
         }
       }
     });

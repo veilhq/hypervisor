@@ -20,8 +20,10 @@ The result: a desktop application that looks and feels native, powered by the sa
 import webview
 from build import full_build, build_single_file, OUTPUT_DIR
 
-# 1. Run a full build on startup
-build_id = full_build(quiet=True)
+# 1. Only the first-ever launch builds before the window opens
+site_ready = (OUTPUT_DIR / 'index.html').exists()
+if not site_ready:
+    full_build()
 
 # 2. Create the window pointing at the generated site
 window = webview.create_window(
@@ -32,19 +34,20 @@ window = webview.create_window(
     height=900,
 )
 
-# 3. Start the file watcher in a background thread
-start_watcher(window)
+# 3. Once the GUI is up: start the watcher, then rebuild in the background
+def background():
+    threading.Thread(target=startup_build, daemon=True).start()
 
 # 4. Launch the app
-webview.start()
+webview.start(background)
 ```
 
 ### The lifecycle
 
-1. **Build** — generate the site so there's something to display
-2. **Create window** — tell PyWebView what HTML to load
-3. **Watch** — monitor `.md` files for changes
-4. **Run** — hand control to PyWebView's event loop
+1. **Create window** - open on the previous build in `site/` (a fresh checkout builds first)
+2. **Run** - hand control to PyWebView's event loop
+3. **Watch** - monitor `.md` files for changes
+4. **Rebuild** - a background `full_build()` refreshes the site, then reloads the open page (a full page load if the shell changed, otherwise a fragment re-fetch)
 
 ## The JavaScript Bridge (`js_api`)
 

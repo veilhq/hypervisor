@@ -33,6 +33,9 @@ import webview
 sys.path.insert(0, str(Path(__file__).parent.parent.resolve() / ".hyperkit" / "python"))
 from hyper_logging import setup_logger  # noqa: E402
 from window_chrome import apply_window_chrome  # noqa: E402
+import app_commands  # noqa: E402
+import app_registry  # noqa: E402
+import run_state  # noqa: E402
 
 logger = setup_logger("hypervisor")
 
@@ -45,8 +48,8 @@ lan_logger = setup_logger("lan")
 # Dedicated WebView (renderer/Chromium) diagnostics log -> .hyperspace/.logs/
 # webview.log. Renderer-side errors forwarded from client-diagnostics.js via the
 # log_client_error bridge, plus crash-reporter setup, land here - isolated from
-# hypervisor.log build noise. Surfaces automatically in the Log Viewer utility
-# (it globs *.log). "WebView" becomes a source filter there.
+# hypervisor.log build noise. Surfaces automatically in the Control Panel Logs
+# tab (it globs *.log). "WebView" becomes a source filter there.
 webview_logger = setup_logger("webview")
 
 import webview.http
@@ -197,29 +200,29 @@ def _request_is_local(remote_addr: str) -> bool:
     return remote_addr in _own_ip_addresses()
 
 
-def _launch_app(folder: str, shortcut_name: str, script_name: str) -> dict:
-    """Launch a sibling hyper app detached, via its .lnk when present.
+def _launch_app(app_id: str) -> dict:
+    """Launch a registry app, or focus its window when it is already running (see run_state.launch)."""
+    return run_state.launch(app_id, logger)
 
-    The shortcut groups the window with the pinned taskbar entry (same
-    AppUserModelID); otherwise falls back to pythonw on the script.
-    """
-    shortcut = HYPERSPACE_ROOT / folder / shortcut_name
-    script = HYPERSPACE_ROOT / folder / script_name
+
+def _rag_index_status(db_path: Path) -> dict:
+    """Read the RAG database read-only: size, document and chunk counts, last index time."""
+    import sqlite3
+    if not db_path.exists():
+        return {"ok": True, "exists": False, "db_bytes": 0, "documents": 0, "chunks": 0, "last_indexed": None}
     try:
-        if shortcut.exists():
-            os.startfile(str(shortcut))
-            return {"ok": True}
-        elif script.exists():
-            subprocess.Popen(
-                ["pythonw", str(script)],
-                cwd=str(script.parent),
-                creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NO_WINDOW,
-            )
-            return {"ok": True}
-        else:
-            return {"ok": False, "error": "%s not found" % script_name}
-    except Exception as e:
+        conn = sqlite3.connect("file:%s?mode=ro" % db_path.as_posix(), uri=True, timeout=2)
+        try:
+            documents, last_indexed = conn.execute(
+                "SELECT COUNT(*), MAX(indexed_at) FROM doc_hashes").fetchone()
+            chunks = conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
+        finally:
+            conn.close()
+    except sqlite3.Error as e:
+        logger.warning("rag_status could not read %s: %s", db_path, e)
         return {"ok": False, "error": str(e)}
+    return {"ok": True, "exists": True, "db_bytes": db_path.stat().st_size,
+            "documents": documents, "chunks": chunks, "last_indexed": last_indexed}
 
 
 def _filtered_search_index_json(root_path: str) -> str:
@@ -611,7 +614,7 @@ class HypervisorAPI:
         # Rebuild the HTML on disk in the background - no page reload.
         # The JS side already did an optimistic visual toggle, so reloading
         # would just cause a content blink for no benefit.
-        threading.Thread(target=build_single_file, args=(file_path,), daemon=True).start()
+        threading.Thread(target=_locked_build_single, args=(file_path,), daemon=True).start()
 
         return {"ok": True}
 
@@ -630,7 +633,7 @@ class HypervisorAPI:
 
         # Rebuild in the background - no page reload.
         # The JS side already updated the status text optimistically.
-        threading.Thread(target=build_single_file, args=(file_path,), daemon=True).start()
+        threading.Thread(target=_locked_build_single, args=(file_path,), daemon=True).start()
 
         return {"ok": True}
 
@@ -735,7 +738,7 @@ class HypervisorAPI:
 
         if updated:
             try:
-                full_build(quiet=True)
+                _locked_full_build()
             except Exception as e:
                 logger.error("rebuild after bulk metadata update failed: %s", e)
 
@@ -749,7 +752,7 @@ class HypervisorAPI:
 
     def rebuild(self):
         """Force a full site rebuild from the UI."""
-        full_build(quiet=True)
+        _locked_full_build()
         # Reload all open windows after rebuild
         for win in webview.windows:
             try:
@@ -827,21 +830,101 @@ class HypervisorAPI:
             logger.error("mcp_start failed: %s", e)
             return {"ok": False, "error": str(e)}
 
+    def launch_app(self, app_id: str):
+        """Launch a registry app by id, or focus it when already running (see _launch_app)."""
+        return _launch_app(app_id)
+
+    def app_status(self):
+        """Run state of every registry app plus the MCP service, for the Control Panel.
+
+        Each row also carries the newest ERROR line of its log and whether it has
+        build and test commands.
+        """
+        rows = []
+        for entry in app_registry.apps():
+            row = run_state.status(entry.id)
+            row.update(label=entry.label, kind=entry.kind)
+            rows.append(row)
+        mcp = _mcp_service_status()
+        rows.append({"id": "mcp", "label": app_registry.get_app("mcp").label, "kind": "service",
+                     "state": "running" if mcp["running"] else "stopped",
+                     "pid": mcp["pid"], "uptime": None})
+        for row in rows:
+            entry = app_registry.get_app(row["id"])
+            row.update(last_error=app_commands.last_error_line(entry.log_path),
+                       has_build=bool(entry.build), has_test=bool(entry.test),
+                       is_self=entry.id == "hypervisor")
+        return rows
+
+    def app_icons(self):
+        """Inline brand-mark SVG for each registry app, keyed by id."""
+        from site_utils.config import eco_app_icon_svg
+        return {entry.id: eco_app_icon_svg(entry.id, "cp-app-icon") for entry in app_registry.apps()}
+
+    def rebuild_app(self, app_id: str):
+        """Run an app's build command in its folder; returns ok, exit_code, seconds, output."""
+        lock = _rebuild_lock if app_id == "hypervisor" else None
+        try:
+            return app_commands.run_command(app_id, "build", logger, lock=lock)
+        except Exception as e:
+            logger.error("rebuild_app %s failed: %s", app_id, e)
+            return {"ok": False, "error": str(e)}
+
+    def run_app_tests(self, app_id: str):
+        """Run an app's test command in its folder; returns ok, exit_code, seconds, output."""
+        try:
+            return app_commands.run_command(app_id, "test", logger)
+        except Exception as e:
+            logger.error("run_app_tests %s failed: %s", app_id, e)
+            return {"ok": False, "error": str(e)}
+
+    def open_app_folder(self, app_id: str):
+        """Open an app's folder in File Explorer."""
+        try:
+            folder = app_registry.get_app(app_id).app_dir
+        except KeyError:
+            return {"ok": False, "error": "unknown app %s" % app_id}
+        if not folder.is_dir():
+            return {"ok": False, "error": "folder not found: %s" % folder}
+        try:
+            subprocess.Popen(["explorer", str(folder)])
+        except OSError as e:
+            logger.error("open_app_folder %s failed: %s", app_id, e)
+            return {"ok": False, "error": str(e)}
+        return {"ok": True}
+
+    def rag_status(self):
+        """Size, document and chunk counts, and last index time of the RAG index.
+
+        Reads the database directly so the embedding model is never loaded.
+        """
+        from hv_mcp.config import STATE_DIR
+        return _rag_index_status(STATE_DIR / "rag.db")
+
+    def stop_app(self, app_id: str):
+        """Ask an app to close, ending it after its stop timeout (see run_state.stop)."""
+        try:
+            if app_registry.get_app(app_id).kind != "app":
+                return {"ok": False, "error": "%s is not an app" % app_id}
+        except KeyError:
+            return {"ok": False, "error": "unknown app %s" % app_id}
+        return run_state.stop(app_id, logger=logger)
+
     def launch_hyperagent(self):
-        """Launch Hyperagent as a detached subprocess (see _launch_app)."""
-        return _launch_app(".hyperagent", "Hyperagent.lnk", "hyperagent.py")
+        """Launch Hyperagent (see _launch_app)."""
+        return _launch_app("hyperagent")
 
     def launch_dither_widget(self):
-        """Launch HyperField as a detached subprocess (see _launch_app)."""
-        return _launch_app(".hyperfield", "HyperField.lnk", "hyperfield.py")
+        """Launch HyperField (see _launch_app)."""
+        return _launch_app("hyperfield")
 
     def launch_hyperline(self):
-        """Launch Hyperline terminal as a detached subprocess (see _launch_app)."""
-        return _launch_app(".hyperline", "Hyperline.lnk", "hyperline.py")
+        """Launch Hyperline (see _launch_app)."""
+        return _launch_app("hyperline")
 
     def launch_hypernote(self):
-        """Launch Hypernote as a detached subprocess (see _launch_app)."""
-        return _launch_app(".hypernote", "Hypernote.lnk", "hypernote.py")
+        """Launch Hypernote (see _launch_app)."""
+        return _launch_app("hypernote")
 
     def new_document_from_template(self, directory: str, template: str):
         """Open Hypernote on a template, exporting into the given hyperspace directory."""
@@ -860,16 +943,16 @@ class HypervisorAPI:
             return {"ok": False, "error": str(e)}
 
     def launch_hypercycle(self):
-        """Launch Hypercycle as a detached subprocess (see _launch_app)."""
-        return _launch_app(".hypercycle", "Hypercycle.lnk", "hypercycle.py")
+        """Launch Hypercycle (see _launch_app)."""
+        return _launch_app("hypercycle")
 
     def launch_hypereye(self):
-        """Launch HyperEye as a detached subprocess (see _launch_app)."""
-        return _launch_app(".hypereye", "Hypereye.lnk", "hypereye.py")
+        """Launch HyperEye (see _launch_app)."""
+        return _launch_app("hypereye")
 
     def launch_hyperbridge(self):
-        """Launch Hyperbridge as a detached subprocess (see _launch_app)."""
-        return _launch_app(".hyperbridge", "Hyperbridge.lnk", "hyperbridge.py")
+        """Launch Hyperbridge (see _launch_app)."""
+        return _launch_app("hyperbridge")
 
     def launch_dev(self, preset=None):
         """Launch the local dev environment.
@@ -917,7 +1000,7 @@ class HypervisorAPI:
         try:
             result = _import_external(filename, content, encoding=encoding)
             if result["ok"]:
-                full_build(quiet=True)
+                _locked_full_build()
                 self._broadcast_js("window.__hypervisorReload()")
             return result
         except Exception as e:
@@ -935,7 +1018,7 @@ class HypervisorAPI:
         try:
             result = _delete_external(filename)
             if result["ok"]:
-                full_build(quiet=True)
+                _locked_full_build()
                 self._broadcast_js("window.__hypervisorReload()")
             return result
         except Exception as e:
@@ -958,7 +1041,7 @@ class HypervisorAPI:
 
             result = _delete_idea(filename)
             if result["ok"]:
-                full_build(quiet=True)
+                _locked_full_build()
                 self._broadcast_js("window.__hypervisorReload()")
             return result
         except Exception as e:
@@ -997,7 +1080,7 @@ class HypervisorAPI:
             return {"ok": False, "error": str(e)}
 
         # Full rebuild to remove the page from the site
-        full_build(quiet=True)
+        _locked_full_build()
 
         # Navigate to the parent directory index
         parent_rel = str(Path(file_path).parent).replace("\\", "/")
@@ -1058,7 +1141,7 @@ class HypervisorAPI:
             return {"ok": False, "error": str(e)}
 
         # Rebuild in background
-        threading.Thread(target=build_single_file, args=(file_path,), daemon=True).start()
+        threading.Thread(target=_locked_build_single, args=(file_path,), daemon=True).start()
 
         return {"ok": True}
 
@@ -1280,7 +1363,7 @@ class HypervisorAPI:
                 return result
 
             # Full rebuild + navigate to work/to-do index via SPA router
-            full_build(quiet=True)
+            _locked_full_build()
             win = webview.active_window()
             if win:
                 win.evaluate_js(
@@ -1336,7 +1419,7 @@ class HypervisorAPI:
 
         if moved:
             try:
-                full_build(quiet=True)
+                _locked_full_build()
             except Exception as e:
                 logger.error("rebuild after bulk mark done failed: %s", e)
 
@@ -1877,7 +1960,7 @@ class HypervisorAPI:
             return {"error": str(e)}
 
     # -----------------------------------------------------------------------
-    # Log Viewer
+    # Logs (Control Panel Logs tab)
     # -----------------------------------------------------------------------
 
     def list_log_files(self):
@@ -1950,7 +2033,41 @@ class HypervisorAPI:
             return {"ok": False, "error": str(e)}
 
 
-_rebuild_lock = threading.Lock()
+# Serializes every full/incremental rebuild (watcher, startup, and UI actions).
+_rebuild_lock = threading.RLock()
+
+
+def _locked_full_build():
+    """Run a quiet full build under the shared rebuild lock."""
+    with _rebuild_lock:
+        return full_build(quiet=True)
+
+
+def _locked_build_single(file_path):
+    """Rebuild one document under the shared rebuild lock."""
+    with _rebuild_lock:
+        return build_single_file(file_path)
+
+
+def _shell_fingerprint():
+    """Hash the SPA shell (index.html, style.css, js/) with the build ID removed."""
+    import hashlib
+    try:
+        build_id = json.loads((OUTPUT_DIR / "_build.json").read_text(encoding="utf-8"))["buildId"]
+    except (OSError, ValueError, KeyError):
+        build_id = None
+    digest = hashlib.sha1()
+    paths = [OUTPUT_DIR / "index.html", OUTPUT_DIR / "style.css"]
+    paths += sorted((OUTPUT_DIR / "js").rglob("*.js"))
+    for path in paths:
+        try:
+            data = path.read_bytes()
+        except OSError:
+            continue
+        if build_id:
+            data = data.replace(str(build_id).encode(), b"")
+        digest.update(path.name.encode() + b"\0" + data)
+    return digest.hexdigest()
 
 
 def on_queue_changed(count, full):
@@ -2082,34 +2199,17 @@ _mcp_service_proc: subprocess.Popen | None = None
 
 
 def _pid_alive(pid: int) -> bool:
-    """True if a process with this PID exists."""
-    import ctypes
-    PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
-    kernel32 = ctypes.windll.kernel32
-    handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
-    if handle:
-        kernel32.CloseHandle(handle)
-        return True
-    return False
+    """True if a process with this PID exists and has not exited."""
+    return run_state.pid_alive(pid)
 
 
 def _terminate_pid(pid: int) -> bool:
     """Terminate a process by PID, even one we hold no Popen handle for.
 
-    Needed because the MCP service now outlives the desktop app, so a freshly
-    started Hypervisor must be able to stop a service a *previous* instance
-    launched.
+    Needed because the MCP service outlives the desktop app, so a freshly
+    started Hypervisor must be able to stop a service a previous instance launched.
     """
-    import ctypes
-    PROCESS_TERMINATE = 0x0001
-    kernel32 = ctypes.windll.kernel32
-    handle = kernel32.OpenProcess(PROCESS_TERMINATE, False, pid)
-    if not handle:
-        # Either already gone, or we lack rights. Treat "gone" as success.
-        return not _pid_alive(pid)
-    ok = bool(kernel32.TerminateProcess(handle, 1))
-    kernel32.CloseHandle(handle)
-    return ok
+    return run_state.terminate_pid(pid)
 
 
 def _mcp_port_open(timeout: float = 0.3) -> bool:
@@ -2336,10 +2436,7 @@ _api = None
 def main():
     global _window, _api
 
-    # Set a unique AppUserModelID so Windows treats this as a distinct taskbar
-    # entry, separate from Hyperagent and other pythonw-hosted ecosystem apps.
-    import ctypes
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Hyper.Hypervisor")
+    run_state.set_app_id("hypervisor")
 
     print("Hypervisor Desktop: starting ...")
 
@@ -2349,11 +2446,13 @@ def main():
     app_lock.write_text(str(os.getpid()), encoding="utf-8")
 
     from launch_build import off_scale_notice, notice_js
-    lint_notice = off_scale_notice("Hypervisor", Path(__file__).parent)
 
-    # Initial full build
-    build_id = full_build()
-    print(f"  Build complete (id: {build_id})")
+    # Open the window on the previous build and rebuild in the background.
+    # Only the first-ever launch (no site/ yet) has to block on the build.
+    site_ready = (OUTPUT_DIR / "index.html").exists()
+    if not site_ready:
+        build_id = full_build()
+        print(f"  Build complete (id: {build_id})")
 
     # Set up file watcher
     watcher = FileWatcher(on_file_changed, hold_seconds=3.0, max_hold_seconds=15.0,
@@ -2377,6 +2476,7 @@ def main():
     )
     _window = window
     api.set_window(window)
+    run_state.register("hypervisor", window, logger)
 
     def on_loaded():
         """Called when the webview finishes loading a page."""
@@ -2386,15 +2486,45 @@ def main():
 
     window.events.loaded += on_loaded
 
+    def startup_build():
+        """Start the watcher, then rebuild the site behind the open window."""
+        start_watcher_thread(watcher)
+        if site_ready:
+            before = _shell_fingerprint()
+            started = time.perf_counter()
+            try:
+                with _rebuild_lock:
+                    build_id = full_build(quiet=True)
+            except Exception:  # noqa: BLE001 - keep the window usable on the previous build
+                logger.exception("startup background build failed")
+                for win in webview.windows:
+                    try:
+                        win.evaluate_js(
+                            "if(window.__hypervisorToast)window.__hypervisorToast("
+                            "{variant:'error',message:'startup rebuild failed - see hypervisor.log'});")
+                    except (OSError, RuntimeError):
+                        pass
+                return
+            logger.info("startup background build %s done in %.1fs",
+                        build_id, time.perf_counter() - started)
+            # A changed shell (index.html/app.js/style.css) needs a full page
+            # load; otherwise the router just re-fetches the current fragment.
+            js = ("window.location.reload();" if _shell_fingerprint() != before
+                  else "if(window.__hypervisorReload)window.__hypervisorReload();")
+            for win in webview.windows:
+                try:
+                    win.evaluate_js(js)
+                except (OSError, RuntimeError) as e:
+                    logger.debug("startup reload failed: %s", e)
+
     # Start the watcher on a background thread
     def background():
-        import time
+        threading.Thread(target=startup_build, daemon=True, name="startup-build").start()
         time.sleep(1)
+        lint_notice = off_scale_notice("Hypervisor", Path(__file__).parent)
         if lint_notice:
-            import threading
             threading.Timer(2.0, lambda: window.evaluate_js(notice_js(lint_notice))).start()
         apply_window_chrome("Hypervisor", (ASSETS_DIR / "hypervisor.ico").resolve(), logger)
-        start_watcher_thread(watcher)
         # Launch the shared MCP HTTP service (if not already running)
         _start_mcp_service()
         # RAG init is no longer eager - the shared MCP service owns the

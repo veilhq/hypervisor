@@ -156,6 +156,10 @@
 .sg-skel-row { display: flex; gap: var(--space-3); align-items: center; }
 .sg-skel-stack { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); }
 .sg-card-body .sg-toast { position: static; }
+.sg-glyph-row { display: flex; gap: var(--space-3); align-items: center; }
+.sg-glyph-md { --glyph-tile-size: var(--icon-md); }
+.sg-glyph-lg { --glyph-tile-size: var(--icon-lg); }
+.sg-glyph-xl { --glyph-tile-size: var(--icon-xl); }
 .sg-hover-demo {
   padding: var(--space-4);
   border: var(--border-hair) solid var(--border);
@@ -1160,6 +1164,23 @@
   </div>
 
   <!-- ================== FEEDBACK ================== -->
+
+  <div class="sg-card" data-cat="feedback">
+    <div class="sg-card-head"><span class="sg-card-title">Glyph Tile</span><span class="sg-card-note">.glyph-tile + .glyph-state-*</span></div>
+    <div class="sg-card-body">
+      <div class="sg-glyph-row"><span class="glyph-tile glyph-state-idle"></span><span class="sg-spec-label">idle - dim hatch</span></div>
+      <div class="sg-glyph-row"><span class="glyph-tile glyph-state-running"></span><span class="sg-spec-label">running - line sweep</span></div>
+      <div class="sg-glyph-row"><span class="glyph-tile glyph-state-done"></span><span class="sg-spec-label">done - plus</span></div>
+      <div class="sg-glyph-row"><span class="glyph-tile glyph-state-error"></span><span class="sg-spec-label">error - X</span></div>
+      <div class="sg-glyph-row">
+        <span class="glyph-tile glyph-state-running"></span>
+        <span class="glyph-tile glyph-state-running sg-glyph-md"></span>
+        <span class="glyph-tile glyph-state-running sg-glyph-lg"></span>
+        <span class="glyph-tile glyph-state-running sg-glyph-xl"></span>
+        <span class="sg-spec-label">--glyph-tile-size: --icon-sm -> --icon-xl</span>
+      </div>
+    </div>
+  </div>
 
   <div class="sg-card" data-cat="feedback">
     <div class="sg-card-head"><span class="sg-card-title">Progress Bars</span><span class="sg-card-note">.progress-track</span></div>

@@ -273,7 +273,7 @@ def build_utility_pages(build_id):
     # Default icons by stem, used when a utility declares no nav-meta icon.
     _DEFAULT_ICONS = {
         "ado-dashboard": "bar-chart-3", "changelog-viewer": "scroll-text",
-        "health-dashboard": "activity", "log-viewer": "terminal",
+        "control-panel": "gauge",
         "palette-generator": "palette", "password-generator": "lock-keyhole",
         "regex-editor": "regex", "skills-map": "boxes", "style-guide": "swatch-book",
         "screensaver": "monitor", "assessment": "file-check", "portal-dashboard": "layout-dashboard",
@@ -492,7 +492,7 @@ def build_about_page(build_id):
 <div class="about-page">
   {hero_block}
   <section class="about-blurb">
-    <h2>What is this?</h2>
+    <h2>What Is This?</h2>
     <p>Hypervisor is a local-only static site generator that turns a folder of markdown
     into a browsable knowledge base. It runs inside a PyWebView desktop app with live
     file watching, checkbox write-back, a full-text search index, and a Python MCP

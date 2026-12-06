@@ -2,6 +2,11 @@
 
   (function () {
     var STORAGE_KEY = "hv_tabs";
+    // Saved tabs on retired utility pages reopen on the page that replaced them.
+    var RETIRED_PATHS = {
+      "/_utils/log-viewer/index.html": "/_utils/control-panel/index.html",
+      "/_utils/health-dashboard/index.html": "/_utils/control-panel/index.html"
+    };
     var tabs = [];
     var activeTabId = null;
     var tabBar = null;
@@ -160,7 +165,8 @@
         var data = JSON.parse(raw);
         if (!data.tabs || !data.tabs.length) return false;
         data.tabs.forEach(function (t) {
-          tabs.push({ id: genId(), path: t.path, title: t.title, fragment: null, scrollPos: 0, stale: false });
+          var path = RETIRED_PATHS[t.path] || t.path;
+          tabs.push({ id: genId(), path: path, title: t.title, fragment: null, scrollPos: 0, stale: false });
         });
         var activeIdx = data.activeIndex || 0;
         if (activeIdx >= tabs.length) activeIdx = 0;

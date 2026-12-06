@@ -188,7 +188,7 @@ Both entry points call the same functions from `site_utils/` and `build.py`:
 
 | Function | CLI (`build.py`) | Desktop App (`hypervisor-app.py`) |
 |----------|------------------|-----------------------------------|
-| `full_build()` | Called once on run | Called once on startup, and on file deletions |
+| `full_build()` | Called once on run | Called once on startup (in the background, after the window opens on the previous build), and on file deletions |
 | `build_single_file()` | Not used | Called by watcher on `.md` edits/creates |
 | `build_shell()` | Part of `full_build` | Only on full build (shell is stable between incremental rebuilds) |
 | `copy_assets()` | Part of `full_build` | Also called in `build_single_file` to keep CSS/JS current |
@@ -290,7 +290,7 @@ CSS lives in `assets/css/` as numbered modules. During build, `build.py` globs n
 | `utilities/quiz.css` | AWS CCP practice quiz — layout, cards, options, sidebar, study guide |
 | `utilities/regex-editor.css` | Regex editor — pattern input, flags, test strings, match highlights, reference |
 | `utilities/screensaver-settings.css` | Screensaver utility — mode cards, preview canvas, settings |
-| `utilities/health-dashboard.css` | Health dashboard — cards, charts, status indicators, grids |
+| `utilities/health-dashboard.css` | Control Panel Health tab - issue rows, affected files, tag analytics, fix preview |
 | `utilities/palette-gen.css` | Palette generator — preset grid, swatch editor, live preview |
 | `09-effects.css` | Cursor companion box, section copy buttons, table cell copy, keyboard shortcuts overlay |
 | `10-splash.css` | Loading splash screen overlay, scrollbar suppression during splash |
@@ -572,11 +572,11 @@ All logs are written to `.hyperspace/.logs/`:
 | `INFO` | Lifecycle events (app started, build complete, session connected, watcher triggered) |
 | `DEBUG` | Protocol traffic (JSON-RPC messages, push_js calls, relay byte counts) |
 
-### Bridge API (Log Viewer)
+### Bridge API (Control Panel Logs tab)
 
 The Hypervisor desktop app exposes log reading via the PyWebView bridge:
 
 - `list_log_files()` — returns available `.log` files with size and mtime
 - `read_log_tail(filename, lines, after_line)` — returns last N lines or lines after an index (for polling)
 
-The Log Viewer utility page (`utilities/log-viewer.html`) uses these to display real-time logs with source/severity filtering.
+The Control Panel utility page (`utilities/control-panel.html`) uses these in its Logs tab to display real-time logs with source/severity filtering. The Overview tab reads the same parsed buffer for its error and warning counts and polls `app_status` for the Apps table, so log polling runs on Overview and Logs and stops on Health. The page opens the tab named in the URL hash (`#overview`, `#logs`, `#health`) and defaults to Overview.

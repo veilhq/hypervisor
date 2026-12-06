@@ -1,4 +1,4 @@
-# Creates the Hypervisor desktop shortcut and stamps its AppUserModelID so a
+# Creates Hypervisor.lnk next to this script and stamps its AppUserModelID so a
 # pinned taskbar icon matches the running window's identity (the app sets the
 # same ID via SetCurrentProcessExplicitAppUserModelID at startup).
 # All paths derive from this script's location, so it works on any machine.
@@ -6,8 +6,7 @@
 $root = $PSScriptRoot
 $pythonw = (Get-Command pythonw -ErrorAction Stop).Source
 $ws = New-Object -ComObject WScript.Shell
-$desktop = [System.Environment]::GetFolderPath("Desktop")
-$lnk = Join-Path $desktop "Hypervisor.lnk"
+$lnk = Join-Path $root "Hypervisor.lnk"
 $sc = $ws.CreateShortcut($lnk)
 $sc.TargetPath = $pythonw
 $sc.Arguments = "`"$(Join-Path $root 'hypervisor-app.py')`""
