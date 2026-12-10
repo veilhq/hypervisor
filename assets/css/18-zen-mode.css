@@ -206,9 +206,9 @@ body.zen-staged .page {
    nothing is typed. */
 
 /* ---- Launcher view (hotkey) ---- */
-/* The `a` key swaps the stage for the launcher: the stage fades out and the
-   moved .launcher-row tiles spring in at center, one after another. The layer
-   is a full-viewport overlay so a click on empty space dismisses it. */
+/* The `a` key opens the shell's launcher on any page: the .launcher-row tiles
+   spring in at center, one after another (on the zen stage, the stage fades
+   out first). The layer is full-viewport so a click on empty space closes it. */
 .zen-launcher {
   position: fixed;
   inset: 0;
@@ -226,6 +226,20 @@ body.zen-staged .page {
   visibility: visible;
   pointer-events: auto;
   transition: visibility 0s;
+}
+/* Off the zen stage the launcher floats over page content, so it takes the
+   modal layer and the .modal-overlay scrim to separate tiles from the page. */
+body:not(.zen-staged) .zen-launcher {
+  z-index: var(--z-modal);
+  transition: visibility 0s linear var(--motion-base),
+              background-color var(--motion-fast) var(--ease);
+}
+body:not(.zen-staged) .zen-launcher.open {
+  background-color: var(--scrim);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  transition: visibility 0s,
+              background-color var(--motion-fast) var(--ease);
 }
 
 /* Prose-face prompt below the tiles; fades in after the last tile lands. */

@@ -7,6 +7,7 @@ import re
 from pathlib import Path, PurePosixPath
 
 from .file_utils import pad2, dir_label
+from .directory_index import launcher_row_html
 from .config import (
     OUTPUT_DIR,
     CATEGORY_ICONS,
@@ -714,6 +715,7 @@ SHELL_TEMPLATE = """\
       <div class="search-results" id="search-results" aria-live="polite"></div>
     </div>
   </div>
+  {{LAUNCHER}}
   <button class="scroll-top" id="scroll-top" aria-label="Scroll to top"><i data-lucide="arrow-up"></i></button>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 {{MODULE_SCRIPTS}}
@@ -769,10 +771,18 @@ def build_shell(build_id, site_nav_html=None):
         else:
             site_nav_html = ""
 
+    # App launcher layer, opened by the `a` key on any page.
+    row_html, tile_count = launcher_row_html()
+    launcher = (
+        f'<div class="zen-launcher" id="app-launcher" aria-label="Apps" style="--launcher-n: {tile_count}">'
+        f'{row_html}<div class="zen-launcher-subtitle">Select an application.</div></div>'
+    )
+
     return (
         SHELL_TEMPLATE
         .replace("{{TOPBAR}}", topbar)
         .replace("{{SITE_NAV}}", site_nav_html)
+        .replace("{{LAUNCHER}}", launcher)
         .replace("{{MODULE_SCRIPTS}}", MODULE_SCRIPT_TAGS)
         .replace("{{BUILD_ID}}", build_id)
     )

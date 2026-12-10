@@ -53,7 +53,10 @@
         '    return vorCell(x, tm, k).x;',
         '}'
       ].join('\n');
-      var NEEDS_VORONOI = { seamfold: true, fracture: true, inkseam: true };
+      var NEEDS_VORONOI = {
+        seamfold: true, fracture: true, inkseam: true,
+        worley: true, worleyseams: true, worleytiles: true, lavalamp: true
+      };
 
       // 3D gradient noise plus a Musgrave ridged multifractal; only compiled
       // for patterns that list it in NEEDS_NOISE.
@@ -96,14 +99,12 @@
         '    return sum / norm;',
         '}'
       ].join('\n');
-      var NEEDS_NOISE = { iris: true, fracture: true };
+      var NEEDS_NOISE = { iris: true, fracture: true, ridged: true, ridgedpulse: true, billow: true };
 
       // --- Pattern-specific main() bodies ---
       // Each computes a float `val` from the continuous fields available in
       // main(): cellPos (0..1 cell center), cellUv (pixel coords), t (time).
-      // Every pattern is a closed-form sinusoidal/distance field - no hash
-      // lattice - so nothing aliases against the Bayer grid and the output
-      // flows without visible tiling.
+      // Hash-lattice noise is gated in per pattern via the NEEDS_* tables.
 
       var PATTERN_MAIN = {};
       // Optional per-pattern GLSL helper functions, emitted before main().
@@ -623,8 +624,224 @@
         '    float val = 0.8 * l1 * l2 * (0.5 + 0.5 * ring) * fade;'
       ]).join('\n');
 
-      // --- All patterns are closed-form fields using only built-in GLSL
-      //     (sin/cos/length/atan) - no helper libs to gate in. ---
+      // Wave noise: each lattice corner emits a plane wave along a hashed,
+      // slowly turning direction; the four waves blend with a quintic fade.
+      PATTERN_HELPERS.wavecolumns = [
+        'float wcHash(vec2 p) {',
+        '    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);',
+        '}',
+        'float wcWave(vec2 cell, vec2 off, float tm) {',
+        '    float h = wcHash(cell);',
+        '    float ang = h * 6.2831853 + tm * (h - 0.5);',
+        '    return sin(dot(vec2(cos(ang), sin(ang)), off) * 4.2 + h * 40.0 + tm);',
+        '}',
+        'float waveNoise(vec2 p, float tm) {',
+        '    vec2 i = floor(p);',
+        '    vec2 f = fract(p);',
+        '    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);',
+        '    float a = wcWave(i,               f,               tm);',
+        '    float b = wcWave(i + vec2(1, 0), f - vec2(1, 0), tm);',
+        '    float c = wcWave(i + vec2(0, 1), f - vec2(0, 1), tm);',
+        '    float d = wcWave(i + vec2(1, 1), f - vec2(1, 1), tm);',
+        '    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);',
+        '}',
+        '// Left edge of column k, jittered so column widths vary 0.15x to 1.85x.',
+        'float wcEdge(float k) {',
+        '    return k + 0.85 * (wcHash(vec2(k, 7.3)) - 0.5);',
+        '}'
+      ].join('\n');
+      PATTERN_HELPERS.wavecolumnspacked = PATTERN_HELPERS.wavecolumns;
+
+      // Evenly spaced columns with gutters, or packed random-width columns.
+      var WAVE_COLUMNS_EVEN = [
+        '    float id = floor(cols);',
+        '    float fx = fract(cols);'
+      ];
+      var WAVE_COLUMNS_PACKED = [
+        '    float k = floor(cols);',
+        '    float id = cols < wcEdge(k) ? k - 1.0 : (cols >= wcEdge(k + 1.0) ? k + 1.0 : k);',
+        '    float left = wcEdge(id);',
+        '    float fx = (cols - left) / (wcEdge(id + 1.0) - left);'
+      ];
+
+      function waveColumnsMain(packed) {
+        return [
+        '    // Vertical strips of wave-noise gradient; each strip scrolls up or',
+        '    // down at its own speed.',
+        '    vec2 p = cellPos;',
+        '    p.x *= u_resolution.x / u_resolution.y;',
+        '    float cols = p.x * 11.0;'
+        ].concat(packed ? WAVE_COLUMNS_PACKED : WAVE_COLUMNS_EVEN, [
+        '    float h1 = fract(sin(id * 12.9898 + 4.1) * 43758.5453);',
+        '    float h2 = fract(sin(id * 78.233 + 1.7) * 43758.5453);',
+        '    float dir = h1 < 0.5 ? -1.0 : 1.0;',
+        '    float speed = 0.25 + 0.75 * h2;',
+        '    // Per-column tilt and bow so band edges slant or arch, not run flat.',
+        '    float h3 = fract(sin(id * 39.425 + 2.9) * 43758.5453);',
+        '    float h4 = fract(sin(id * 63.71 + 0.3) * 43758.5453);',
+        '    float cx = fx - 0.5;',
+        '    float shape = (h3 * 2.0 - 1.0) * 0.9 * cx + (h4 * 2.0 - 1.0) * 1.6 * cx * cx;',
+        '    // Offset by column id so neighbors sample unrelated noise.',
+        '    vec2 q = vec2(id * 2.37 + fx * 0.6, p.y * 2.2 + shape + dir * speed * t);',
+        '    float n = 0.65 * waveNoise(q, t * 0.6) + 0.35 * waveNoise(q * 2.1 + 5.3, t * 0.9);',
+        '    // Stretched so noise peaks reach 1.0 and hit the last palette stop.',
+        '    float grad = clamp(0.5 + 0.75 * n, 0.0, 1.0);'
+        ], packed ? [
+        '    float val = grad;'
+        ] : [
+        '    // Gutters hit exactly 0 so the Bayer threshold-0 cell stays dark.',
+        '    float gutter = smoothstep(0.04, 0.12, fx) * smoothstep(0.04, 0.12, 1.0 - fx);',
+        '    float val = grad * gutter;'
+        ]).join('\n');
+      }
+
+      PATTERN_MAIN.wavecolumns = waveColumnsMain(false);
+      PATTERN_MAIN.wavecolumnspacked = waveColumnsMain(true);
+
+
+      // --- Full-screen noise patterns (no tunnel fold) ---
+      var PLANE_PRELUDE = [
+        '    vec2 p = cellPos;',
+        '    p.x *= u_resolution.x / u_resolution.y;'
+      ];
+
+      PATTERN_MAIN.worley = PLANE_PRELUDE.concat([
+        '    // Worley F1: each cell glows from its drifting feature point, with',
+        '    // a per-cell brightness so neighboring bubbles stay distinct.',
+        '    vec4 vc = vorCell(p * 5.0, t * 0.9, 2.0);',
+        '    float glow = 1.0 - smoothstep(0.0, 0.8, vc.y);',
+        '    float val = 0.95 * glow * (0.6 + 0.4 * vc.z);'
+      ]).join('\n');
+
+      PATTERN_MAIN.worleyseams = PLANE_PRELUDE.concat([
+        '    // Worley F2 - F1: only the seams between cells are lit, like',
+        '    // cracked mud; the interiors hit exactly 0 so the ground stays black.',
+        '    float e = vorEdge(p * 6.0, t * 0.9, 2.0);',
+        '    float core = 1.0 - smoothstep(0.0, 0.10, e);',
+        '    float halo = max(exp(-e * 40.0) - 0.02, 0.0);',
+        '    float val = 0.72 * clamp(core + 0.5 * halo, 0.0, 1.0);'
+      ]).join('\n');
+
+      PATTERN_MAIN.worleytiles = PLANE_PRELUDE.concat([
+        '    // Flat per-cell tiles with dark grout; the Minkowski exponent drifts',
+        '    // so the tiles morph from diamonds (1) through round to squares.',
+        '    float k = 2.5 + 1.5 * sin(t * 0.3);',
+        '    vec4 vc = vorCell(p * 6.0, t * 0.7, k);',
+        '    float plateau = smoothstep(0.02, 0.30, vc.x);',
+        '    float val = plateau * (0.3 + 0.55 * vc.z);'
+      ]).join('\n');
+
+      PATTERN_HELPERS.lavalamp = [
+        '// Smooth Voronoi F1: exponential soft-min over the neighborhood, so',
+        '// nearby cells melt together instead of meeting at a hard seam.',
+        'float smoothF1(vec2 x, float tm, float sharp) {',
+        '    vec2 n = floor(x);',
+        '    vec2 f = fract(x);',
+        '    float res = 0.0;',
+        '    for (int j = -1; j <= 1; j++) {',
+        '        for (int i = -1; i <= 1; i++) {',
+        '            vec2 g = vec2(float(i), float(j));',
+        '            vec2 o = 0.5 + 0.5 * sin(tm + 6.2831853 * vorHash(n + g));',
+        '            res += exp(-sharp * length(g + o - f));',
+        '        }',
+        '    }',
+        '    return -log(res) / sharp;',
+        '}'
+      ].join('\n');
+
+      PATTERN_MAIN.lavalamp = PLANE_PRELUDE.concat([
+        '    // Smooth-min Worley blobs that merge and split as their feature',
+        '    // points drift; outside the blobs the ground is exactly 0.',
+        '    float d = smoothF1(p * 3.5, t * 0.8, 8.0);',
+        '    float blob = 1.0 - smoothstep(0.30, 0.40, d);',
+        '    float core = 1.0 - smoothstep(-0.2, 0.38, d);',
+        '    float val = blob * (0.5 + 0.45 * core);'
+      ]).join('\n');
+
+      PATTERN_MAIN.ridged = PLANE_PRELUDE.concat([
+        '    // Ridged multifractal on its own: bright ridgelines over a black',
+        '    // ground, evolving through the third noise axis instead of scrolling.',
+        '    float ridge = ridgedMF(vec3(p * 2.6, t * 0.25));',
+        '    float vein = clamp((ridge - 0.42) / 0.46, 0.0, 1.0);',
+        '    float val = 0.86 * pow(vein, 1.8);'
+      ]).join('\n');
+
+      PATTERN_MAIN.ridgedpulse = PLANE_PRELUDE.concat([
+        '    // Ridged veins with signals firing through them: sharp wavefronts',
+        '    // from a slow phase field sweep across, lit only where a vein exists.',
+        '    float ridge = ridgedMF(vec3(p * 2.6, t * 0.12));',
+        '    float vein = clamp((ridge - 0.42) / 0.46, 0.0, 1.0);',
+        '    float phase = gNoise(vec3(p * 0.9, t * 0.05)) * 22.0 + ridge * 3.0;',
+        '    float pulse = pow(0.5 + 0.5 * sin(phase - t * 2.2), 6.0);',
+        '    float val = pow(vein, 1.4) * (0.58 + 0.28 * pulse);'
+      ]).join('\n');
+
+      PATTERN_HELPERS.billow = [
+        '// Billow fBm: summed abs(noise) octaves; the zero crossings fold into',
+        '// dark creases between puffy rounded lobes.',
+        'float billowFbm(vec3 p) {',
+        '    float sum = 0.0;',
+        '    float norm = 0.0;',
+        '    float amp = 1.0;',
+        '    for (int i = 0; i < 5; i++) {',
+        '        sum += abs(gNoise(p)) * amp;',
+        '        norm += amp;',
+        '        amp *= 0.5;',
+        '        p = p * 2.03 + vec3(17.1, 9.2, 3.7);',
+        '    }',
+        '    return sum / norm;',
+        '}'
+      ].join('\n');
+
+      PATTERN_MAIN.billow = PLANE_PRELUDE.concat([
+        '    // Billowing cloud lobes; the creases drop to exactly 0.',
+        '    float b = billowFbm(vec3(p * 2.2, t * 0.2));',
+        '    float val = 0.9 * clamp((b - 0.06) * 3.2, 0.0, 1.0);'
+      ]).join('\n');
+
+      PATTERN_HELPERS.flow = [
+        'float flowHash(vec2 p) {',
+        '    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);',
+        '}',
+        '// Lattice gradient spun by rot, clockwise or counter per lattice point.',
+        'float flowGrad(vec2 cell, vec2 delta, float rot) {',
+        '    float h = flowHash(cell);',
+        '    float a = 6.2831853 * h + (h > 0.5 ? rot : -rot);',
+        '    return dot(vec2(cos(a), sin(a)), delta);',
+        '}',
+        '// Flow noise: gradient noise whose gradients rotate in place over time.',
+        'float flowNoise(vec2 x, float rot) {',
+        '    vec2 i = floor(x);',
+        '    vec2 f = fract(x);',
+        '    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);',
+        '    float n00 = flowGrad(i,               f,               rot);',
+        '    float n10 = flowGrad(i + vec2(1, 0), f - vec2(1, 0), rot);',
+        '    float n01 = flowGrad(i + vec2(0, 1), f - vec2(0, 1), rot);',
+        '    float n11 = flowGrad(i + vec2(1, 1), f - vec2(1, 1), rot);',
+        '    return mix(mix(n00, n10, u.x), mix(n01, n11, u.x), u.y);',
+        '}',
+        '// Each octave spins faster and is displaced by the one below it, a',
+        '// cheap stand-in for advection.',
+        'float flowFbm(vec2 p, float t) {',
+        '    float sum = 0.0;',
+        '    float amp = 0.5;',
+        '    for (int i = 0; i < 5; i++) {',
+        '        float n = flowNoise(p, t * (0.6 + 0.5 * float(i)));',
+        '        sum += n * amp;',
+        '        p = p * 2.03 + vec2(n, -n) * 0.9 + vec2(5.3, 1.7);',
+        '        amp *= 0.5;',
+        '    }',
+        '    return sum;',
+        '}'
+      ].join('\n');
+
+      PATTERN_MAIN.flow = PLANE_PRELUDE.concat([
+        '    // Churning liquid: the field swirls in place instead of scrolling.',
+        '    float n = flowFbm(p * 3.0, t);',
+        '    float val = 0.9 * clamp(0.45 + n * 2.6, 0.0, 1.0);'
+      ]).join('\n');
+
+      // --- Shader assembly: shared header, gated helper libs, pattern body. ---
       function buildFragShader(patternKey) {
         var src = '#version 300 es\nprecision highp float;\n';
         src += 'uniform float u_time;\nuniform vec2 u_resolution;\nuniform vec3 u_accent;\nuniform vec3 u_palette[4];\n';

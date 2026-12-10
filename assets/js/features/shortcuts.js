@@ -26,6 +26,7 @@
           '<div class="shortcut-row"><kbd>Ctrl+F4</kbd><span>Close active tab</span></div>' +
           '<div class="shortcut-row"><kbd>e</kbd><span>Export page as standalone HTML</span></div>' +
           '<div class="shortcut-row"><kbd>p</kbd><span>Go to pinboard</span></div>' +
+          '<div class="shortcut-row"><kbd>a</kbd><span>Open app launcher</span></div>' +
           '<div class="shortcut-row" id="shortcut-logs" style="display:none"><kbd>l</kbd><span>Open log viewer</span></div>' +
           '<div class="shortcut-row" id="shortcut-rebuild" style="display:none"><kbd>r</kbd><span>Rebuild site</span></div>' +
           '<div class="shortcut-row" id="shortcut-fullscreen" style="display:none"><kbd>f</kbd><span>Toggle fullscreen</span></div>' +

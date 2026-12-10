@@ -165,6 +165,31 @@ def _pulse_time_str(date_str):
     return parts[1][:5] if len(parts) == 2 else ""
 
 
+def launcher_row_html():
+    """Return (html, tile_count) for the app launcher icon row."""
+    tiles = []
+    launcher_apps = [(entry.id, entry.label, entry.launch_action) for entry in app_registry.apps()]
+    launcher_apps.append(("launchdev", "LaunchDev", "launch_dev"))
+    # 0-based index drives the CSS stagger; only rendered tiles count, so the
+    # sequence stays gapless when an icon is missing and its tile is skipped.
+    for app_id, label, action in launcher_apps:
+        icon = eco_app_icon_svg(app_id, "launcher-icon")
+        if not icon:
+            continue
+        style = f'style="--launcher-i: {len(tiles)}"'
+        if app_id == "hypervisor":
+            tiles.append(
+                f'<div class="launcher-box active" {style} data-tooltip="{label}" aria-label="{label} (active)">'
+                f'{icon}</div>'
+            )
+        else:
+            tiles.append(
+                f'<button class="launcher-box" {style} data-launch="{action}" data-tooltip="{label}" aria-label="Launch {label}">'
+                f'{icon}</button>'
+            )
+    return '<div class="launcher-row">' + "".join(tiles) + '</div>', len(tiles)
+
+
 def generate_home_content(files, build_stats=None, recent_paths=None):
     """Generate the hub homepage HTML - dashboard layout."""
     if recent_paths is None:
@@ -180,33 +205,7 @@ def generate_home_content(files, build_stats=None, recent_paths=None):
     # since it is a plain inline SVG with no listeners.
     html.append(f'<div class="home-anchor-logo" data-zen-logo>{hypervisor_logo_svg("home-anchor-logo-svg")}</div>')
     html.append('<span class="home-anchor-greeting" data-home-greeting></span>')
-    # App icon row - each icon in a bordered box
-    html.append('<div class="launcher-row">')
-    launcher_apps = [(entry.id, entry.label, entry.launch_action) for entry in app_registry.apps()]
-    launcher_apps.append(("launchdev", "LaunchDev", "launch_dev"))
-    # 0-based index drives the CSS stagger, so the row scales to any number of
-    # tiles. Incrementing only for rendered tiles keeps the sequence gapless
-    # when an icon is missing and its tile is skipped.
-    tile_index = 0
-    for app_id, label, action in launcher_apps:
-        icon = eco_app_icon_svg(app_id, "launcher-icon")
-        if not icon:
-            continue
-        is_active = app_id == "hypervisor"
-        cls = "launcher-box active" if is_active else "launcher-box"
-        style = f'style="--launcher-i: {tile_index}"'
-        if is_active:
-            html.append(
-                f'<div class="{cls}" {style} data-tooltip="{label}" aria-label="{label} (active)">'
-                f'{icon}</div>'
-            )
-        else:
-            html.append(
-                f'<button class="{cls}" {style} data-launch="{action}" data-tooltip="{label}" aria-label="Launch {label}">'
-                f'{icon}</button>'
-            )
-        tile_index += 1
-    html.append('</div>')  # .launcher-row
+    html.append(launcher_row_html()[0])
     html.append('</div>')  # .home-anchor
 
     # --- 1. Build metadata (folded into Pulse header below; no standalone strip) ---

@@ -118,6 +118,7 @@ INCLUDE_PREFIXES = (
     "ideas/",
     "patterns/",
     "analysis/",
+    "goals/",
     "notes/",
     "reference/",
     ".external/",
@@ -248,6 +249,8 @@ def _infer_doc_type(rel_path: str) -> str:
         return "analysis"
     if head == "notes":
         return "note"
+    if head == "goals":
+        return "goal"
     if head == "reference":
         return "reference"
     if head == ".external":

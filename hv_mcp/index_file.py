@@ -32,6 +32,7 @@ def regenerate_index_file():
     analysis_entries = [e for e in entries if e["type"] == "analysis"]
     notes_entries = [e for e in entries if e["type"] == "note" and not e["path"].startswith("notes/_")]
     external_entries = [e for e in entries if e["type"] == "external"]
+    goal_entries = [e for e in entries if e["type"] == "goal"]
 
     def _link(e):
         desc = f" - {e['description']}" if e.get("description") else ""
@@ -64,6 +65,7 @@ def regenerate_index_file():
     lines.append("## Quick Navigation")
     lines.append("")
     lines.append("- [Work](#work) - Actionable work items with design, AC, tasks, and PR notes")
+    lines.append("- [Goals](#goals) - Multi-session agent goals with milestones and check-ins")
     lines.append("- [Ideas](#ideas) - Lightweight concept capture for someday/maybe items")
     lines.append("- [Context](#context) - Project overviews, architecture, and diagrams")
     lines.append("- [Patterns](#patterns) - Reusable solutions")
@@ -102,6 +104,17 @@ def regenerate_index_file():
             lines.append(_work_link(item))
         lines.append("")
 
+    lines.append("---")
+    lines.append("")
+
+    # --- Goals section ---
+    lines.append("## Goals")
+    lines.append("")
+    lines.append("Multi-session agent goals: milestones, dated check-ins, and a closing report.")
+    lines.append("")
+    for item in _sorted(goal_entries):
+        lines.append(_link(item))
+    lines.append("")
     lines.append("---")
     lines.append("")
 
@@ -197,6 +210,7 @@ def regenerate_index_file():
     lines.append("|---------|-------|")
     lines.append(f"| Work (to-do) | {len(work_todo)} |")
     lines.append(f"| Work (done) | {len(work_done)} |")
+    lines.append(f"| Goals | {len(goal_entries)} |")
     lines.append(f"| Ideas | {len(ideas)} |")
     lines.append(f"| Context | {len(context_entries)} |")
     lines.append(f"| Patterns | {len(patterns_entries)} |")
@@ -206,7 +220,7 @@ def regenerate_index_file():
     lines.append(f"| Analysis | {len(analysis_entries)} |")
     lines.append(f"| Notes | {len(notes_entries)} |")
     lines.append(f"| External | {len(external_entries)} |")
-    total = (len(work_todo) + len(work_done) + len(ideas) + len(context_entries) +
+    total = (len(work_todo) + len(work_done) + len(goal_entries) + len(ideas) + len(context_entries) +
              len(patterns_entries) + len(reference_entries) + len(research_entries) +
              len(template_entries) + len(analysis_entries) + len(notes_entries) + len(external_entries))
     lines.append(f"| **Total** | **{total}** |")

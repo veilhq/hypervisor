@@ -255,7 +255,7 @@ CATEGORY_LABELS = {
     "research": "Research", "templates": "Templates", "analysis": "Analysis",
     "notes": "Notes", "releases": "Releases",
     "done": "Done", "to-do": "To-Do", ".hypervisor": "Metadata",
-    ".external": "External", "prototypes": "Prototypes",
+    ".external": "External", "prototypes": "Prototypes", "goals": "Goals",
 }
 
 CATEGORY_DESCRIPTIONS = {
@@ -272,6 +272,7 @@ CATEGORY_DESCRIPTIONS = {
     "releases": "Release changelogs - manual deploy actions and test scope for each QA to PROD push",
     ".hypervisor": "Build scripts, assets, and configuration for the Hypervisor site generator",
     ".external": "External documents, vendor investigations, and third-party references",
+    "goals": "Multi-session agent goals - milestones, dated check-ins, and a closing report",
 }
 
 CATEGORY_ICONS = {
@@ -280,5 +281,5 @@ CATEGORY_ICONS = {
     "research": "microscope", "templates": "file-text", "analysis": "bar-chart-3",
     "notes": "notebook-pen", "releases": "rocket",
     "done": "check-circle", "to-do": "circle-dot", ".hypervisor": "settings",
-    ".external": "external-link", "prototypes": "layout",
+    ".external": "external-link", "prototypes": "layout", "goals": "target",
 }

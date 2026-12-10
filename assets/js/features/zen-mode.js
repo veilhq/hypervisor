@@ -3,18 +3,17 @@
 // Zen mode is a focus view for the home page. It hides the persistent chrome
 // (topbar, site-nav, footer) and, instead of the full dashboard, composes an
 // ambient stage: a prose-face greeting, a live search input, and a minimal
-// in-progress strip - centered, quiet, keyboard-first. The `a` key swaps the
-// stage for the app launcher: the stage fades out and the launcher tiles
-// animate in at center; `a`, Esc, or a click on empty space brings the stage back.
+// in-progress strip - centered, quiet, keyboard-first.
+//
+// The `a` key opens the app launcher (#app-launcher, rendered in the shell) on
+// any page: off the stage it floats over a scrim; on the stage, the stage fades
+// out and the tiles animate in. `a`, Esc, or a click on empty space closes it.
 //
 // Composition strategy - one source of truth, no duplicated wiring:
-//   - The launcher row and the search input/results are MOVED (not cloned) into
-//     the launcher layer / stage. Their event listeners are bound to those exact nodes
-//     (launcher: per-node click in core; search: input listener in navigation),
-//     so moving carries the behavior intact. Cloning would copy the DOM but
-//     not the listeners (and would copy the __launcherWired expando, making the
-//     re-wire pass skip the dead clones). On exit the nodes are moved back to
-//     their original parents, leaving the home page unchanged.
+//   - The search input/results are MOVED (not cloned) into the stage. Their
+//     input listener (navigation) is bound to those exact nodes, so moving
+//     carries the behavior intact; cloning would drop the listeners. On exit
+//     the nodes are moved back to their original parents.
 //   - The in-progress work cards are CLONED. They are plain <a href> anchors
 //     with no per-node listeners (navigation is native href, intercepted by the
 //     SPA router via document-level delegation), so a clone keeps working.
@@ -39,7 +38,7 @@
   // they can be returned exactly. Each: { node, parent, nextSibling }.
   var relocated = [];
   var stageEl = null;
-  var launcherEl = null;
+  var launcherEl = document.getElementById("app-launcher");
 
   function isZen() {
     return document.body.classList.contains(BODY_CLASS);
@@ -55,51 +54,28 @@
     target.appendChild(node);
   }
 
-  // The launcher row is MOVED into the panel so its per-node click handlers
-  // (wired in core) keep working; teardown returns it via restoreRelocated.
-  function buildLauncher(dashboard) {
-    var row = dashboard.querySelector(".launcher-row");
-    if (!row) return;
-
-    launcherEl = document.createElement("div");
-    launcherEl.className = "zen-launcher";
-
-    launcherEl.setAttribute("aria-label", "Apps");
-    moveInto(row, launcherEl);
-    launcherEl.style.setProperty("--launcher-n", row.children.length);
-    var subtitle = document.createElement("div");
-    subtitle.className = "zen-launcher-subtitle";
-    subtitle.textContent = "Select an application.";
-    launcherEl.appendChild(subtitle);
-
-    // Opening fades the stage out (.launching); closing replays its entrance.
-    function setOpen(open) {
-      launcherEl.classList.toggle("open", open);
-      if (stageEl) stageEl.classList.toggle("launching", open);
-    }
-    // Launching an app closes the view; the tile's own handler does the launch.
-    launcherEl.addEventListener("click", function (e) {
-      if (e.target.closest(".launcher-box[data-launch]")) setOpen(false);
-    });
-    launcherEl.__setOpen = setOpen;
-
-    document.body.appendChild(launcherEl);
+  // The launcher layer lives in the app shell (#app-launcher), so it exists on
+  // every page; core wires its tiles. Opening fades the zen stage out when one
+  // is mounted (.launching); closing replays the stage's entrance.
+  function setLauncherOpen(open) {
+    if (!launcherEl) return;
+    launcherEl.classList.toggle("open", open);
+    if (stageEl) stageEl.classList.toggle("launching", open);
   }
 
   function closeLauncher() {
-    if (launcherEl && launcherEl.__setOpen) launcherEl.__setOpen(false);
+    setLauncherOpen(false);
   }
 
   function toggleLauncher() {
-    if (!launcherEl) return;
-    launcherEl.__setOpen(!launcherEl.classList.contains("open"));
+    if (launcherEl) setLauncherOpen(!launcherEl.classList.contains("open"));
   }
 
-  function removeLauncher() {
-    if (launcherEl && launcherEl.parentNode) {
-      launcherEl.parentNode.removeChild(launcherEl);
-    }
-    launcherEl = null;
+  // Launching an app closes the view; the tile's own handler does the launch.
+  if (launcherEl) {
+    launcherEl.addEventListener("click", function (e) {
+      if (e.target.closest(".launcher-box[data-launch]")) closeLauncher();
+    });
   }
 
   function buildStage() {
@@ -117,7 +93,6 @@
       restoreRelocated();
       if (stageEl && stageEl.parentNode) stageEl.parentNode.removeChild(stageEl);
       stageEl = null;
-      removeLauncher();
       document.body.classList.remove(STAGED_CLASS);
     }
 
@@ -156,11 +131,6 @@
       greeting.textContent = "Workspace online.";
     }
     stageEl.appendChild(greeting);
-
-    // Launcher - a full-viewport layer shown in place of the stage on `a`.
-    // Mounted on body (not in the stage): the stage's entrance animation holds
-    // a transform, which would turn position:fixed into stage-relative.
-    buildLauncher(dashboard);
 
     // Search - move the live input row + results box in, so the existing
     //    input listener (text + WI-id fast-path + semantic) drives them inline.
@@ -319,11 +289,11 @@
   }
 
   function teardownStage() {
+    closeLauncher();
     document.body.classList.remove(STAGED_CLASS);
     restoreRelocated();
     if (stageEl && stageEl.parentNode) stageEl.parentNode.removeChild(stageEl);
     stageEl = null;
-    removeLauncher();
   }
 
   // Esc or a click on empty space (anywhere off a tile) closes the launcher.
@@ -386,7 +356,8 @@
   });
 
   // --- a-key launcher ------------------------------------------------------
-  // Bare "a" swaps the stage for the launcher; only live while the stage is up.
+  // Bare "a" toggles the launcher on any page; on the zen stage it swaps the
+  // stage out.
   document.addEventListener("keydown", function (e) {
     if (e.key !== "a" || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!launcherEl || typingInField()) return;
@@ -422,6 +393,7 @@
   if (window.__router && typeof window.__router.onNavigate === "function") {
     window.__router.onNavigate(
       function zenTeardown() {
+        closeLauncher();
         if (stageEl) teardownStage();
       },
       function zenInit(fragment) {
