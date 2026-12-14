@@ -76,7 +76,7 @@ def copy_assets():
     """
     # --- Hyperkit CSS (shared ecosystem modules) - must exist, no silent fallback ---
     hyperkit_css_parts = load_hyperkit_css_parts(
-        ("components", "content", "cards", "features", "viz"), app="Hypervisor"
+        ("components", "content", "cards", "features", "screensaver", "viz"), app="Hypervisor"
     )
 
     # Concatenate CSS modules into site/style.css

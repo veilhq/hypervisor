@@ -1,7 +1,7 @@
 /* ===== Regex Editor ===== */
 
 /* ---- Layout ---- */
-/* Layout from the shared .utility-body-split primitive (main + 320px aside). */
+/* Split layout, panels and rows come from the shared utility-body and settings primitives. */
 
 .rx-editor {
   min-width: 0;
@@ -12,7 +12,6 @@
   display: flex;
   align-items: center;
   gap: 0;
-  margin: var(--space-4) 0 0;
   border: var(--border-hair) solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--bg);
@@ -69,26 +68,18 @@
 .rx-error {
   display: none;
   padding: var(--space-2) var(--space-3);
-  margin-top: var(--space-2);
   font-size: var(--fs-mono);
   color: var(--error);
-  border-left: var(--border-rail) solid var(--error);
+  border: var(--border-hair) solid var(--border);
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--error) 4%, transparent);
   line-height: var(--lh-body);
 }
 
 /* ---- Test string ---- */
-/* .rx-test-label composes .flex-between; local keeps spacing + label styling. */
-.rx-test-label {
-  margin-top: var(--space-4);
-  margin-bottom: var(--space-1);
-  font-size: var(--fs-mono);
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-}
 .rx-match-count {
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-label);
   color: var(--selected);
 }
 
@@ -97,7 +88,7 @@
 }
 .rx-test-container {
   position: relative;
-  min-height: 120px;
+  min-height: calc(var(--space-6) * 5);
 }
 .rx-test-highlights {
   position: absolute;
@@ -120,7 +111,7 @@
 .rx-test {
   position: relative;
   width: 100%;
-  min-height: 120px;
+  min-height: calc(var(--space-6) * 5);
   padding: var(--space-3) var(--space-3);
   background: transparent;
   border: var(--border-hair) solid var(--border-strong);
@@ -163,22 +154,9 @@
 }
 
 /* ---- Substitution ---- */
-/* .rx-sub-row composes .flex-center; local tightens the gap and adds top margin. */
-.rx-sub-row {
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-}
-.rx-sub-label {
-  font-size: var(--fs-mono);
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-  flex-shrink: 0;
-}
-/* .rx-replace composes .form-input; local keeps bright text, flex sizing, the
-   tighter padding + font-size, and the focus border. */
+/* .rx-replace composes .form-input; local keeps bright text, the tighter
+   padding + font-size, and the focus border. */
 .rx-replace {
-  flex: 1;
   padding: var(--space-2) var(--space-3);
   color: var(--text-bright);
   font-size: var(--fs-mono);
@@ -188,19 +166,6 @@
   border-color: var(--focus);
 }
 
-.rx-sub-output-wrap {
-  margin-top: var(--space-2);
-}
-/* .rx-sub-output-label composes .flex-between; local keeps spacing + labeling. */
-.rx-sub-output-label {
-  margin-bottom: var(--space-1);
-  font-size: var(--fs-mono);
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-}
-/* .rx-sub-copy composes the shared .link-button primitive (bare inline copy
-   link) - no local override needed. */
 .rx-sub-output {
   padding: var(--space-3) var(--space-3);
   background: var(--bg);
@@ -213,47 +178,18 @@
   white-space: pre-wrap;
   word-wrap: break-word;
   margin: 0;
-  max-height: 200px;
+  max-height: calc(var(--space-6) * 8);
   overflow-y: auto;
-}
-
-/* ---- Sidebar ---- */
-/* .rx-sidebar composes .flex-stack; local widens the gap to space-4. */
-.rx-sidebar {
-  gap: var(--space-4);
 }
 
 /* ---- Matches panel ---- */
-/* .rx-matches-panel composes .content-card for its surface (bg/border/radius);
-   local keeps the scroll box layout. The card hover-lift is suppressed - this
-   is a static aside panel, not an interactive card. */
-.rx-matches-panel {
-  max-height: 360px;
-  display: flex;
-  flex-direction: column;
-}
-.rx-matches-panel:hover {
-  transform: none;
-  box-shadow: none;
-  border-color: var(--border);
-  background: var(--bg-card);
-}
-.rx-panel-header {
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--fs-mono);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-  border-bottom: var(--border-hair) solid var(--border);
-  flex-shrink: 0;
-}
+/* Composes .settings-panel; local caps the height so the list scrolls inside. */
+.rx-matches-panel { max-height: 70vh; }
 .rx-matches-list {
-  overflow-y: auto;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
-.rx-matches-list::-webkit-scrollbar { width: 3px; }
-.rx-matches-list::-webkit-scrollbar-track { background: var(--bg-card); }
-.rx-matches-list::-webkit-scrollbar-thumb { background: var(--border-strong); }
 .rx-matches-empty {
   padding: var(--space-5) var(--space-3);
   color: var(--text-dim);
@@ -263,24 +199,13 @@
 
 /* ---- Match items ---- */
 .rx-match-item {
-  padding: var(--space-2) var(--space-3);
-  border-bottom: var(--border-hair) solid var(--border);
-  border-radius: var(--radius);
-  transition: background var(--motion-tick) var(--ease);
-}
-.rx-match-item:hover {
-  background: var(--selected-wash);
-}
-.rx-match-item:last-child {
-  border-bottom: none;
-}
-/* .rx-match-header composes .flex-center. */
-.rx-match-header {
+  padding: var(--space-2) 0;
+  border-top: var(--border-hair) solid var(--border);
 }
 .rx-match-idx {
   flex-shrink: 0;
-  width: 1.2rem;
-  height: 1.2rem;
+  width: var(--icon-md);
+  height: var(--icon-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -325,40 +250,27 @@
 }
 
 /* ---- Quick reference panel ---- */
-/* .rx-ref-panel composes .content-card for its surface; the card hover-lift is
-   suppressed since this is a static collapsible panel, not a nav card. */
-.rx-ref-panel {
-  margin-top: var(--space-4);
-}
-.rx-ref-panel:hover {
-  transform: none;
-  box-shadow: none;
-  border-color: var(--border);
-  background: var(--bg-card);
-}
+/* Composes .settings-panel; the head is a full-width disclosure toggle. */
 .rx-ref-toggle {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  padding: var(--space-2) var(--space-3);
+  padding: 0;
   background: none;
   border: none;
   color: var(--text-muted);
-  font-family: var(--font);
-  font-size: var(--fs-mono);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
   text-align: left;
-  transition: color var(--motion-fast) var(--ease);
+  cursor: pointer;
 }
-.rx-ref-toggle:hover {
-  color: var(--text);
-}
+.rx-ref-toggle:hover .settings-subhead { color: var(--interactive); }
 .rx-ref-chevron {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   margin-left: auto;
   transition: transform var(--motion-base) var(--ease);
 }
+.rx-ref-toggle[aria-expanded="true"] .rx-ref-chevron { transform: rotate(180deg); }
 .rx-ref-body {
   max-height: 0;
   overflow: hidden;
@@ -368,11 +280,11 @@
    (auto-fill), so the short code/description tables fill the horizontal space
    instead of a single narrow column. The cheatsheet link spans all columns. */
 .rx-ref-body.open {
-  max-height: 2000px;
+  max-height: 200vh;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-6) * 10), 1fr));
   gap: var(--space-1) var(--space-4);
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  padding-top: var(--space-2);
   border-top: var(--border-hair) solid var(--border);
 }
 
@@ -405,7 +317,7 @@
 }
 .rx-ref-row code {
   flex-shrink: 0;
-  min-width: 5rem;
+  min-width: calc(var(--space-6) * 2 + var(--space-4));
   color: var(--syntax-accent);
   font-family: var(--font);
   font-size: var(--fs-mono);
@@ -426,6 +338,8 @@
   padding: var(--space-2) 0 0;
   border-top: var(--border-hair) solid var(--border);
 }
+.rx-ref-link [data-lucide],
+.rx-ref-link svg { width: var(--icon-sm); height: var(--icon-sm); vertical-align: middle; }
 .rx-ref-link a {
   font-size: var(--fs-mono);
   color: var(--text-dim);

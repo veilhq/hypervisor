@@ -1,25 +1,30 @@
+<p class="utility-intro">
+  On-demand capabilities available in this workspace. Only each skill's name and
+  description sit in the agent's context until the full skill file is read - this
+  list mirrors that lightweight index. Click a row to expand.
+</p>
+
 <div class="utility-body">
-  <h1><i data-lucide="boxes" class="utility-title-icon"></i> Kiro Skills</h1>
-  <p class="utility-intro">
-    On-demand capabilities available in this workspace. Only each skill's name and
-    description sit in the agent's context until the full skill file is read - this
-    list mirrors that lightweight index. Click a row to expand.
-  </p>
+  <section class="settings-panel" aria-labelledby="sk-panel-title">
+    <header class="settings-panel-head">
+      <h2 class="settings-subhead" id="sk-panel-title">Skills</h2>
+    </header>
 
-  <div class="skills-toolbar flex-between">
-    <div class="skills-search-wrap">
-      <i data-lucide="search" class="skills-search-icon"></i>
-      <input type="text" id="sk-search" class="skills-search form-input" placeholder="Filter skills by name, trigger, or topic..." autocomplete="off" spellcheck="false">
+    <div class="skills-toolbar flex-between">
+      <div class="skills-search-wrap">
+        <i data-lucide="search" class="skills-search-icon"></i>
+        <input type="text" id="sk-search" class="skills-search form-input" placeholder="Filter skills by name, trigger, or topic..." aria-label="Filter skills" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="skills-stats flex-center" id="sk-stats"></div>
     </div>
-    <div class="skills-stats flex-center" id="sk-stats"></div>
-  </div>
 
-  <div class="skill-list" id="sk-list"></div>
+    <div class="skill-list" id="sk-list"></div>
 
-  <div class="skills-empty" id="sk-empty" style="display:none;">
-    <i data-lucide="search-x" style="width:20px;height:20px"></i>
-    <span>No skills match that filter.</span>
-  </div>
+    <div class="skills-empty" id="sk-empty" style="display:none;">
+      <i data-lucide="search-x" style="width:var(--icon-md);height:var(--icon-md)"></i>
+      <span>No skills match that filter.</span>
+    </div>
+  </section>
 </div>
 
 <script id="sk-data" type="application/json">__SKILLS_DATA__</script>

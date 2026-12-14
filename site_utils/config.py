@@ -39,7 +39,8 @@ sys.path.insert(0, str(HYPERKIT_PYTHON_DIR))
 # module that references window.HvNoiseField / HvGreeting / HvCursorTrail /
 # HvToast (i.e. before core/00-core.js and features/*), so they are
 # prepended ahead of everything list_js_modules() would otherwise return.
-HYPERKIT_JS_MODULES = ["client-diagnostics.js", "utils.js", "noise-field.js", "greeting.js", "cursor-trail.js", "toast.js", "tooltip.js", "disclosure.js", "collapsible.js", "tabs.js", "cursor-box.js", "context-menu.js", "viz.js", "hv-preview.js"]
+HYPERKIT_JS_MODULES = ["client-diagnostics.js", "utils.js", "noise-field.js", "greeting.js", "cursor-trail.js", "toast.js", "tooltip.js", "disclosure.js", "collapsible.js", "tabs.js", "switch.js", "settings.js", "cursor-box.js", "context-menu.js", "viz.js", "hv-preview.js",
+                       "screensaver-engine-head.js", "screensaver-glyph-chase.js", "screensaver-engine-tail.js"]
 
 
 def list_js_modules():

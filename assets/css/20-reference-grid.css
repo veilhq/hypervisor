@@ -1,0 +1,325 @@
+/* Reference grid: searchable, copyable entries from the reference sheets. */
+
+.ref-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.ref-grid-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ref-grid-search-icon {
+  position: absolute;
+  left: var(--space-3);
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.ref-grid-search .ref-grid-input {
+  width: 100%;
+  padding-left: var(--space-6);
+}
+
+.ref-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ref-sheet-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--fs-prose-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--text-bright);
+}
+
+.ref-sheet-title a {
+  color: inherit;
+  text-decoration: none;
+  border: none;
+}
+
+.ref-sheet-title a:hover {
+  color: var(--interactive);
+}
+
+.ref-sheet-count {
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  font-weight: var(--fw-normal);
+  letter-spacing: var(--track-label);
+  color: var(--text-dim);
+}
+
+.ref-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ref-section-title {
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-label);
+  line-height: var(--lh-ui);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.ref-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-2);
+}
+
+/* Tile: a key (glyph or short code) beside the description and codes. */
+.ref-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hair) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--motion-fast), background var(--motion-fast);
+}
+
+.ref-tile:hover {
+  border-color: var(--interactive-border);
+  background: var(--bg-card-hover);
+}
+
+.ref-tile:hover .ref-tile-key {
+  color: var(--interactive);
+}
+
+.ref-tile:focus-visible {
+  outline: var(--border-hair) solid var(--focus);
+  outline-offset: var(--border-hair);
+}
+
+.ref-tile[hidden],
+.ref-grid [data-ref-group][hidden] {
+  display: none;
+}
+
+.ref-tile-key {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-6);
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-body);
+  line-height: var(--lh-ui);
+  color: var(--text-bright);
+  transition: color var(--motion-fast);
+}
+
+.ref-tile-key.is-glyph {
+  width: var(--space-6);
+  font-family: var(--font-body);
+  font-size: var(--fs-prose-xl);
+  letter-spacing: normal;
+  line-height: var(--lh-tight);
+}
+
+/* Rows: every key in a section shares one width so descriptions align. */
+.ref-tiles.is-rows {
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+}
+
+.ref-tiles.is-rows .ref-tile {
+  align-items: baseline;
+}
+
+.ref-tiles.is-rows .ref-tile-key {
+  justify-content: flex-start;
+}
+
+.ref-tiles.is-key-sm .ref-tile-key { width: 4ch; }
+.ref-tiles.is-key-md .ref-tile-key { width: 8ch; }
+.ref-tiles.is-key-lg .ref-tile-key { width: 14ch; }
+
+.ref-tiles.is-stacked .ref-tile,
+.ref-tiles.is-commands .ref-tile,
+.ref-tile.is-named {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.ref-tiles.is-stacked .ref-tile-key,
+.ref-tiles.is-commands .ref-tile-key {
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+
+/* Named entries copy through their codes, not the tile. */
+.ref-tile.is-named {
+  cursor: default;
+}
+
+.ref-tile.is-named:hover {
+  border-color: var(--border);
+  background: var(--bg-card);
+}
+
+.ref-tile-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ref-tile-title {
+  font-family: var(--font-body);
+  font-size: var(--fs-prose-ui);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+  color: var(--text-bright);
+}
+
+.ref-tile-desc {
+  font-family: var(--font-body);
+  font-size: var(--fs-prose-sm);
+  line-height: var(--lh-ui);
+  color: var(--text-muted);
+}
+
+.ref-tile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-body);
+  line-height: var(--lh-ui);
+  color: var(--text-dim);
+}
+
+/* Glyph tiles: the character large and centered; details slide up on hover. */
+.ref-tiles.is-glyphs {
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+}
+
+.ref-glyph-tile {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+}
+
+.ref-glyph-tile .ref-tile-key {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: var(--space-2);
+  border: none;
+  background: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.ref-glyph-tile .ref-tile-key.is-glyph {
+  font-size: var(--fs-display);
+}
+
+.ref-glyph-tile .ref-tile-key:focus-visible {
+  outline: none;
+}
+
+.ref-glyph-tile:has(:focus-visible) {
+  outline: var(--border-hair) solid var(--focus);
+  outline-offset: var(--border-hair);
+}
+
+.ref-glyph-tile .ref-tile-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--space-2);
+  background: var(--bg-card);
+  border-top: var(--border-hair) solid var(--border);
+  transform: translateY(100%);
+  transition: transform var(--motion-slow) var(--ease);
+}
+
+.ref-glyph-tile:hover .ref-tile-body,
+.ref-glyph-tile:focus-within .ref-tile-body {
+  transform: translateY(0);
+}
+
+.ref-tile-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.ref-code {
+  padding: 0 var(--space-1);
+  border: var(--border-hair) solid var(--border);
+  border-radius: var(--radius);
+  background: none;
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-body);
+  line-height: var(--lh-ui);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.ref-code-label {
+  margin-right: var(--space-1);
+  color: var(--text-dim);
+}
+
+.ref-code:hover,
+.ref-code:focus-visible {
+  color: var(--interactive);
+  border-color: var(--interactive-border);
+  outline: none;
+}
+
+/* Git commands: wider rows with room around the command. */
+.ref-tiles.is-commands {
+  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+  gap: var(--space-3);
+}
+
+.ref-tiles.is-commands .ref-tile {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.ref-tiles.is-commands .ref-tile-key {
+  font-size: var(--fs-mono);
+}
+
+.ref-tile-doc .ref-tile-icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--text-muted);
+}

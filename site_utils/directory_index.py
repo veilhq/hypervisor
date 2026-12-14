@@ -499,6 +499,13 @@ def generate_dir_index_content(files, dir_prefix, recent_paths=None):
     # --- The directory contents are the objects inside a recessed drawer ---
     html.append('<div class="dir-surface">')
 
+    # Reference sheets render as a searchable grid of copyable entries.
+    if dir_prefix == "reference":
+        from .reference_grid import render_reference_grid
+        html.append(render_reference_grid(files, dir_prefix))
+        html.append('</div>')
+        return "\n".join(html), title
+
     # --- Subdirectories: a "Folders" zone at the top. Subdirs are objects you
     #     click into (normal navigation), not inline-expanded sections. Rich
     #     tiles for a manageable count; a compact dock strip when there are many.

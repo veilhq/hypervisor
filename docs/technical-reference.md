@@ -77,8 +77,7 @@ There is no bundler, no framework, no build tool chain. The output is a director
         zz-accessibility.js   # Accessibility panel + IIFE close (must be last)
       webgl/                  # WebGL2 integration layer (loads before screensaver)
         00-hypergl.js         # HyperGL — zero-dep WebGL2 runtime for GPU effects
-      screensaver/            # Screensaver engine + modes (00-* first, zz-* last)
-        00-engine-head.js     # Engine IIFE open, shared helpers, DOM overlay, state
+      screensaver/            # Screensaver modes (engine + glyph chase come from HyperKit js/kit/)
         particles.js          # Mode: SPH fluid particles (CPU)
         starfield.js          # Mode: Starfield fly-through
         worm.js               # Mode: Wandering worm trails
@@ -92,7 +91,6 @@ There is no bundler, no framework, no build tool chain. The output is a director
         gl-contour.js         # Mode: GPU topographic isolines (WebGL2 via HyperGL)
         orbits.js             # Mode: great-circle arc sphere (2D canvas)
         cubefold.js           # Mode: wireframe cube <-> hex star (2D canvas)
-        zz-engine-tail.js     # Engine tail: public API, activate/dismiss, idle timer
   site_utils/                 # Python package — build pipeline modules
     __init__.py
     config.py                 # Paths, constants, markdown engine, category metadata

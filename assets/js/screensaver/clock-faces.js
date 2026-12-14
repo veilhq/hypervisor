@@ -1,6 +1,6 @@
 ﻿/* === Screensaver: Clock Faces === */
 
-// Faces self-register into window.ssClockFaces (created by 00-engine-head.js),
+// Faces self-register into window.ssClockFaces (created by the HyperKit screensaver engine head),
 // mirroring the ssModes pattern. The engine tail dispatches to the active face:
 //   mount(el)        - build any sub-structure into clockEl (once, on show/switch)
 //   update(el, now)  - write the current time (every tick); `now` is a Date

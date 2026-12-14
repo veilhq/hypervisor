@@ -44,8 +44,7 @@ assets/js/
 ├── webgl/                   ← WebGL2 integration layer
 │   └── 00-hypergl.js        ← Shared HyperGL factory (ping-pong FBOs, transform feedback)
 │
-└── screensaver/             ← Screensaver engine + modes
-    ├── 00-engine-head.js    ← DOM/state setup, promotes window.__ss + window.ss*
+└── screensaver/             ← Screensaver modes (engine + glyph chase load from HyperKit)
     ├── bounce.js            ← Mode: bouncing text
     ├── dither.js            ← Mode: 2D dithered gradients
     ├── gl-dither.js         ← Mode: WebGL dither (GPU)
@@ -58,11 +57,10 @@ assets/js/
     ├── life.js              ← Mode: Conway's Game of Life
     ├── particles.js         ← Mode: 2D SPH fluid
     ├── starfield.js         ← Mode: starfield fly-through
-    ├── worm.js              ← Mode: wandering worms
-    └── zz-engine-tail.js    ← API, activation, keydown handlers
+    └── worm.js              ← Mode: wandering worms
 ```
 
-**Load order** (from `site_utils/config.py`): Hyperkit's 4 modules → `core/` → `features/` (non-`zz-*`) → `webgl/` → `screensaver/` (non-`zz-*`) → `screensaver/zz-*` → `features/zz-*`. Within each local group, files sort alphabetically with `zz-*` last. Hyperkit modules load in a fixed order (noise-field, greeting, cursor-trail, toast) ahead of everything else — no alphabetical sort applies to them.
+**Load order** (from `site_utils/config.py`): the HyperKit modules (including the shared screensaver engine head, Glyph Chase mode, and engine tail) → `core/` → `features/` (non-`zz-*`) → `webgl/` → `screensaver/` (non-`zz-*`) → `screensaver/zz-*` → `features/zz-*`. Within each local group, files sort alphabetically with `zz-*` last. Hyperkit modules load in a fixed order (noise-field, greeting, cursor-trail, toast) ahead of everything else — no alphabetical sort applies to them.
 
 **Naming conventions:**
 - `00-` prefix — must load first in its directory
@@ -78,7 +76,7 @@ Every JS module is emitted as its own `<script defer>` tag in the page HTML:
 <script src="/js/core/01-router.js" defer></script>
 <script src="/js/core/navigation.js" defer></script>
 ...
-<script src="/js/screensaver/zz-engine-tail.js" defer></script>
+<script src="/js/screensaver/worm.js" defer></script>
 ```
 
 `defer` guarantees execution order (top-to-bottom, after HTML is parsed) while allowing parallel download.
@@ -151,10 +149,10 @@ Within a subdirectory, files load in alphabetical order (with `zz-*` last). Two 
 
 ## The Screensaver's Cross-File State Namespace
 
-The screensaver directory has enough shared state that it uses a dedicated namespace object. `00-engine-head.js` builds the overlay + state and promotes everything to `window`:
+The screensaver has enough shared state that it uses a dedicated namespace object. The engine is a shared HyperKit module, so Hyperbridge runs the same screensaver. `screensaver-engine-head.js` builds the overlay + state and promotes everything to `window`:
 
 ```javascript
-// screensaver/00-engine-head.js
+// .hyperkit/js/screensaver-engine-head.js
 (function () {
   "use strict";
   var overlay = document.createElement("div");
@@ -197,10 +195,10 @@ Mode files each self-wrap and reference the namespace:
 })();
 ```
 
-`zz-engine-tail.js` registers the API and event handlers, reading and writing via `window.__ss` for mutable primitives:
+`screensaver-engine-tail.js` registers the API and event handlers. It loads before the local modes, so it reads `window.ssModes` lazily at activation, reading and writing via `window.__ss` for mutable primitives:
 
 ```javascript
-// screensaver/zz-engine-tail.js
+// .hyperkit/js/screensaver-engine-tail.js
 (function () {
   "use strict";
   var $ = window.__ss;

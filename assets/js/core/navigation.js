@@ -721,31 +721,6 @@
       });
     })();
 
-    // --- Populate reference list ---
-    var refBtn = document.getElementById("nav-ref-btn");
-    var refList = document.getElementById("nav-ref-list");
-    if (refBtn && refList && index.length) {
-      var refDocs = index.filter(function (entry) {
-        return entry.path.indexOf("reference/") === 0 && entry.path !== "reference/_meta.md";
-      });
-
-      if (refDocs.length) {
-        refList.innerHTML = refDocs.map(function (doc) {
-          var desc = doc.snippet ? doc.snippet.substring(0, 80) + (doc.snippet.length > 80 ? '...' : '') : '';
-          return '<a href="' + doc.href + '">' +
-                 doc.title +
-                 (desc ? '<span class="ref-item-desc">' + desc + '</span>' : '') +
-                 '</a>';
-        }).join('');
-      } else {
-        refList.innerHTML = '<div style="padding:0.4rem 0.5rem;color:var(--text-dim);font-size: var(--fs-mono);">no reference docs yet</div>';
-      }
-
-      refBtn.addEventListener("click", function () {
-        refList.classList.toggle("open");
-      });
-    }
-
     // --- Populate utilities list ---
     var utilList = document.getElementById("nav-util-list");
     if (utilList) {

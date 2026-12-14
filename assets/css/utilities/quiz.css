@@ -1,10 +1,11 @@
 /* ===== AWS CCP Practice Quiz ===== */
 
 /* ---- Quiz layout ---- */
-/* Layout from the shared .utility-body-split primitive (main + 280px aside). */
+/* Layout from the shared .utility-body-split primitive (main + aside). */
 .quiz-container {
   min-width: 0;
 }
+.quiz-tab-panel[hidden] { display: none; }
 .quiz-dataset-title {
   color: var(--text-dim);
   font-size: var(--fs-mono);
@@ -12,28 +13,25 @@
 }
 
 /* ---- Quiz meta bar ---- */
-/* .quiz-meta composes .flex-center (display/align/gap); type + spacing local. */
+/* .quiz-meta composes .flex-center (display/align/gap); type local. */
 .quiz-meta {
   font-size: var(--fs-mono);
   color: var(--text-dim);
   text-transform: uppercase;
   letter-spacing: var(--track-label);
-  margin: var(--space-3) 0 var(--space-2);
 }
 .quiz-meta-sep { color: var(--border-strong); }
 .quiz-meta-item { color: var(--text-muted); }
 
 /* ---- Progress bar ---- */
-/* .quiz-progress-bar composes .progress-track; local overrides keep the flat
-   2px hairline (no border/radius, border-colored fill) instead of the
-   primitive's 4px bordered track. */
+/* .quiz-progress-bar composes .progress-track; local keeps a flat rail-weight
+   line (no border/radius, border-colored fill) instead of the bordered track. */
 .quiz-progress-bar {
-  height: 2px;
+  height: var(--border-rail);
   background: var(--border);
   border: none;
   border-radius: 0;
   min-width: 0;
-  margin-bottom: var(--space-5);
 }
 /* .quiz-progress-fill composes .progress-fill; solid accent (not the primitive
    gradient) and the 0% initial width are the local part. */
@@ -43,12 +41,9 @@
 }
 
 /* ---- Quiz card ---- */
-/* .quiz-card composes .content-card (border/radius/bg surface); padding local. */
-.quiz-card {
-  padding: var(--space-5);
-}
+/* .quiz-card composes .settings-panel for its flat card surface. */
 .quiz-card-tags {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-1);
 }
 .quiz-domain {
   font-size: var(--fs-mono);
@@ -63,10 +58,6 @@
 }
 .quiz-type-recall { color: var(--text-dim); }
 .quiz-type-scenario { --badge-tone: var(--warm); color: var(--badge-tone); border-color: var(--badge-tone); }
-/* .quiz-multi-tag composes .status-chip.status-chip-outlined-accent (accent
-   color + border from the variant); the heavier weight is the local part. */
-.quiz-multi-tag {
-}
 .quiz-question {
   font-size: var(--fs-mono);
   color: var(--text-bright);
@@ -118,8 +109,8 @@
 }
 .quiz-option-letter {
   flex-shrink: 0;
-  width: 1.4rem;
-  height: 1.4rem;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -154,15 +145,15 @@
 }
 .quiz-feedback-correct {
   color: var(--success-dim);
-  padding: var(--space-3) var(--space-3);
-  border-left: var(--border-rail) solid var(--success);
+  padding: var(--space-3);
+  border: var(--border-hair) solid var(--border);
   border-radius: var(--radius);
   background: var(--success-wash);
 }
 .quiz-feedback-incorrect {
   color: var(--text);
-  padding: var(--space-3) var(--space-3);
-  border-left: var(--border-rail) solid var(--error);
+  padding: var(--space-3);
+  border: var(--border-hair) solid var(--border);
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--error) 4%, transparent);
 }
@@ -203,66 +194,30 @@
 }
 
 /* ---- Sidebar ---- */
-/* .quiz-sidebar composes .content-card (border/radius/bg surface) - no local
-   overrides needed. */
-/* .quiz-sidebar-header composes .flex-center; type + spacing + rule local. */
-.quiz-sidebar-header {
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--fs-mono);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-  border-bottom: var(--border-hair) solid var(--border);
-}
-.quiz-sidebar-body {
-  padding: var(--space-3);
-}
-.quiz-setting {
-  margin-bottom: var(--space-3);
-}
-.quiz-setting label {
-  display: block;
-  font-size: var(--fs-mono);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: var(--track-body);
-  margin-bottom: var(--space-1);
-}
-/* quiz select + checkbox normalized to shared .form-select / .form-check (see markup). */
+/* Settings panels and rows come from the shared settings vocabulary. */
+.quiz-sidebar { min-width: 0; }
+.quiz-sidebar .form-select { width: 100%; }
+.quiz-sidebar label.settings-row { cursor: pointer; }
 /* .quiz-domain-filters composes .flex-stack; the tighter gap is local. */
 .quiz-domain-filters {
   gap: var(--space-1);
 }
-/* .quiz-domain-label composes .flex-center; the tighter gap + label type
-   (non-uppercase, no tracking) are local. */
+/* .quiz-domain-label composes .flex-center; the tighter gap + label type are local. */
 .quiz-domain-label {
   gap: var(--space-2);
   font-size: var(--fs-mono);
   color: var(--text);
-  text-transform: none !important;
-  letter-spacing: 0 !important;
+  cursor: pointer;
 }
 .quiz-new-btn {
   width: 100%;
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
-
-/* ---- Session stats ---- */
-/* .quiz-stat-row composes .flex-between; type + padding local. */
-.quiz-stat-row {
-  font-size: var(--fs-mono);
-  color: var(--text-muted);
-  padding: var(--space-1) 0;
-}
-.quiz-stat-row + .quiz-stat-row {
-  border-top: var(--border-hair) solid var(--border);
-}
+.quiz-sidebar .settings-row-value.quiz-stat-good { color: var(--success-dim); }
+.quiz-sidebar .settings-row-value.quiz-stat-bad { color: var(--error); }
 
 /* ---- Summary ---- */
-/* .quiz-summary composes .content-card (border/radius/bg surface); padding local. */
-.quiz-summary {
-  padding: var(--space-5);
-}
+/* .quiz-summary composes .settings-panel for its flat card surface. */
 .quiz-summary-score {
   text-align: center;
   margin-bottom: var(--space-5);
@@ -314,7 +269,7 @@
   font-size: var(--fs-mono);
 }
 .quiz-breakdown-domain {
-  flex: 0 0 140px;
+  flex: 0 0 calc(var(--space-6) * 4);
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -324,7 +279,7 @@
    border-colored track (no border/radius/min-width) and let it flex. */
 .quiz-breakdown-bar {
   flex: 1;
-  height: 4px;
+  height: var(--space-1);
   background: var(--border);
   border: none;
   border-radius: 0;
@@ -339,36 +294,10 @@
   background: var(--magnitude);
 }
 .quiz-breakdown-pct {
-  flex: 0 0 2.5rem;
+  flex: 0 0 calc(var(--space-6) + var(--space-2));
   text-align: right;
   font-size: var(--fs-mono);
 }
-
-/* ===== Quiz Tabs ===== */
-.quiz-tabs {
-  display: flex;
-  gap: 0;
-  margin: var(--space-3) 0 var(--space-4);
-  border-bottom: var(--border-hair) solid var(--border);
-}
-.quiz-tab {
-  padding: var(--space-2) var(--space-4);
-  font-family: var(--font);
-  font-size: var(--fs-mono);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-  color: var(--text-dim);
-  background: none;
-  border: none;
-  border-bottom: var(--border-rail) solid transparent;
-  transition: color var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease);
-}
-.quiz-tab:hover { color: var(--text); }
-.quiz-tab.active {
-  color: var(--selected);
-  border-bottom-color: var(--selected);
-}
-
 
 /* ===== Study Guide tab ===== */
 /* Domain nav - a wrapped row of toggle chips. Each composes .status-chip
@@ -377,7 +306,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
-  margin-bottom: var(--space-4);
 }
 .guide-nav-btn {
   cursor: pointer;
@@ -402,32 +330,19 @@
 }
 .guide-nav-num::after { content: ':'; }
 
-/* Domain sections */
-.guide-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.guide-domain {
-  border: var(--border-hair) solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-card);
-  padding: var(--space-4);
-}
+/* Domain sections compose .settings-panel; the panel margin spaces them. */
 .guide-domain-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
   padding-bottom: var(--space-2);
-  border-bottom: var(--border-hair) solid var(--border);
 }
 .guide-domain-title {
-  font-size: var(--fs-mono);
+  font-family: var(--font-body);
+  font-size: var(--fs-prose-lg);
+  font-weight: var(--fw-semibold);
   color: var(--text-bright);
-  text-transform: uppercase;
-  letter-spacing: var(--track-body);
 }
 .guide-domain-weight {
   flex-shrink: 0;

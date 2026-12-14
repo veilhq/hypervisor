@@ -211,27 +211,26 @@ def _inject_skills_data(html_content: str) -> str:
 
 
 def _wrap_utility_scaffold(body_html, name, icon, description=""):
-    """Wrap a utility page's body in the shared utility-page scaffold.
+    """Wrap a utility page's body in the shared settings-page layout.
 
-    Produces the header strip (icon + title, optional description) above a
-    raised surface panel that holds the page body. This is the single place the
-    utilities get their site-level page structure, so individual utility HTML
-    files carry only their own content, not a bespoke heading/layout.
+    Produces the settings page head (display title, optional description as
+    the hint) with the page body directly below it, so utilities and settings
+    views share one page vocabulary. Utility bodies place their own
+    .settings-panel cards (or wider grids) under the head.
 
     Args:
         body_html: The utility's own inner markup.
-        name: Display title for the header strip.
-        icon: Lucide icon name rendered before the title.
+        name: Display title for the page head.
+        icon: Lucide icon name (kept for the nav manifest; the head is text-only).
         description: Optional one-line description under the title.
 
     Returns:
-        The body wrapped in .utility-page > (.utility-head + .utility-surface).
+        The body wrapped in .settings-page.utility-page > (.settings-page-head + body).
     """
     safe_name = html.escape(name)
-    safe_icon = html.escape(icon, quote=True)
     desc_html = ""
     if description:
-        desc_html = f'<p class="utility-desc">{html.escape(description)}</p>'
+        desc_html = f'<p class="settings-page-hint">{html.escape(description)}</p>'
 
     # Strip the page's own title heading. The pages each hand-rolled an opening
     # `<h1><i data-lucide=...> Title</h1>` line (usually nested a couple of
@@ -243,23 +242,23 @@ def _wrap_utility_scaffold(body_html, name, icon, description=""):
     body_html = re.sub(r"<h1\b[^>]*>.*?</h1>\s*", "", body_html, count=1,
                        flags=re.DOTALL)
 
-    # A page's intro paragraph (class utility-intro) moves up into the header
-    # strip as the description, keeping its inline markup. An explicit
-    # nav-meta description wins and the intro stays out of the surface.
+    # A page's intro paragraph (class utility-intro) moves up into the page
+    # head as the hint, keeping its inline markup. An explicit nav-meta
+    # description wins and the intro is dropped from the body.
     intro = re.search(r'<p\s+class="utility-intro">(.*?)</p>\s*', body_html,
                       flags=re.DOTALL)
     if intro:
         body_html = body_html[:intro.start()] + body_html[intro.end():]
         if not description:
-            desc_html = f'<p class="utility-desc">{" ".join(intro.group(1).split())}</p>'
+            desc_html = f'<p class="settings-page-hint">{" ".join(intro.group(1).split())}</p>'
 
     return (
-        '<div class="utility-page">'
-        '<header class="utility-head">'
-        f'<h1 class="utility-title">{safe_name}</h1>'
+        '<div class="settings-page utility-page">'
+        '<header class="settings-page-head">'
+        f'<h1 class="settings-page-title">{safe_name}</h1>'
         f'{desc_html}'
         '</header>'
-        f'<div class="utility-surface">{body_html}</div>'
+        f'{body_html}'
         '</div>'
     )
 
@@ -314,9 +313,8 @@ def build_utility_pages(build_id):
             "order": nav_meta.get("order", 100),
         })
 
-        # Wrap the page body in the shared utility-page scaffold (header strip +
-        # raised surface) so every utility reads as part of the site's page
-        # vocabulary rather than a bespoke one-off layout.
+        # Wrap the page body in the shared settings-page layout (display head,
+        # body below) so every utility reads as part of the site's page vocabulary.
         scaffolded = _wrap_utility_scaffold(util_content, util_name, util_icon, util_desc)
 
         fragment = build_fragment(
@@ -435,7 +433,7 @@ def _build_learn_index(entries, build_id):
 
     fragment = build_fragment(
         cards_html, "Learn Hypervisor", "learn",
-        page_type="learn", source_path="learn",
+        page_type="learn-index", source_path="learn",
     )
     fragment_path = OUTPUT_DIR / "content" / "learn.json"
     write_fragment(fragment, fragment_path)

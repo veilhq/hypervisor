@@ -1,21 +1,21 @@
-<div class="utility-body">
-    <h1><i data-lucide="palette" class="utility-title-icon"></i> Palette Generator</h1>
-    <p class="utility-intro">Browse gradient map presets, create custom palettes, and save them for use across the site.</p>
+<p class="utility-intro">Browse gradient map presets, create custom palettes, and save them for use across the site.</p>
 
-    <!-- Browse Section -->
-    <div class="pg-section-header flex-center">
-      <span class="pg-section-label">Presets</span>
-    </div>
+<div class="pg-page">
+  <section class="settings-panel" aria-labelledby="pg-presets-head">
+    <header class="settings-panel-head">
+      <h2 class="settings-subhead" id="pg-presets-head">Presets</h2>
+    </header>
     <div class="pg-grid" id="pg-grid"></div>
+  </section>
 
-    <!-- Create Section -->
-    <div class="pg-section-header pg-section-header-spaced flex-center">
-      <span class="pg-section-label">Create</span>
-    </div>
+  <section class="settings-panel" aria-labelledby="pg-create-head">
+    <header class="settings-panel-head">
+      <h2 class="settings-subhead" id="pg-create-head">Create</h2>
+    </header>
     <div class="pg-create">
-      <div class="pg-create-controls">
-        <div class="pg-control-group">
-          <label class="pg-label">Base Color</label>
+      <div class="pg-create-controls settings-list">
+        <div class="settings-row settings-row-stack">
+          <label class="settings-row-name" for="pg-base-color">Base color</label>
           <div class="pg-base-row flex-center">
             <input type="color" id="pg-base-color" class="pg-color-input" value="#00ff41">
             <span class="pg-hex-display" id="pg-base-hex">#00ff41</span>
@@ -43,36 +43,43 @@
                 <option value="manual">Manual (freehand)</option>
               </optgroup>
             </select>
-            <button class="pg-shuffle-btn action-button" id="pg-shuffle-btn" data-tooltip="Regenerate" aria-label="Regenerate"><i data-lucide="shuffle" style="width:14px;height:14px;vertical-align:-2px"></i></button>
+            <button class="pg-shuffle-btn action-button" id="pg-shuffle-btn" data-tooltip="Regenerate" aria-label="Regenerate"><i data-lucide="shuffle"></i></button>
           </div>
         </div>
 
-        <div class="pg-swatches-edit" id="pg-swatches-edit">
-          <div class="pg-swatch-slot">
-            <label class="pg-swatch-label">Accent</label>
-            <input type="color" id="pg-s-accent" class="pg-swatch-input" value="#00ff41">
-            <span class="pg-swatch-hex" data-slot="accent">#00ff41</span>
-          </div>
-          <div class="pg-swatch-slot">
-            <label class="pg-swatch-label">Warm</label>
-            <input type="color" id="pg-s-warm" class="pg-swatch-input" value="#ffb000">
-            <span class="pg-swatch-hex" data-slot="warm">#ffb000</span>
-          </div>
-          <div class="pg-swatch-slot">
-            <label class="pg-swatch-label">Cool</label>
-            <input type="color" id="pg-s-cool" class="pg-swatch-input" value="#00cccc">
-            <span class="pg-swatch-hex" data-slot="cool">#00cccc</span>
-          </div>
-          <div class="pg-swatch-slot">
-            <label class="pg-swatch-label">Comp</label>
-            <input type="color" id="pg-s-comp" class="pg-swatch-input" value="#ff3333">
-            <span class="pg-swatch-hex" data-slot="comp">#ff3333</span>
+        <div class="settings-row settings-row-stack">
+          <span class="settings-row-name">Swatches</span>
+          <div class="pg-swatches-edit" id="pg-swatches-edit">
+            <div class="pg-swatch-slot">
+              <label class="pg-swatch-label">Accent</label>
+              <input type="color" id="pg-s-accent" class="pg-swatch-input" value="#00ff41">
+              <span class="pg-swatch-hex" data-slot="accent">#00ff41</span>
+            </div>
+            <div class="pg-swatch-slot">
+              <label class="pg-swatch-label">Warm</label>
+              <input type="color" id="pg-s-warm" class="pg-swatch-input" value="#ffb000">
+              <span class="pg-swatch-hex" data-slot="warm">#ffb000</span>
+            </div>
+            <div class="pg-swatch-slot">
+              <label class="pg-swatch-label">Cool</label>
+              <input type="color" id="pg-s-cool" class="pg-swatch-input" value="#00cccc">
+              <span class="pg-swatch-hex" data-slot="cool">#00cccc</span>
+            </div>
+            <div class="pg-swatch-slot">
+              <label class="pg-swatch-label">Comp</label>
+              <input type="color" id="pg-s-comp" class="pg-swatch-input" value="#ff3333">
+              <span class="pg-swatch-hex" data-slot="comp">#ff3333</span>
+            </div>
           </div>
         </div>
 
-        <div class="pg-semantics-toggle">
-          <label><input type="checkbox" id="pg-show-semantics" class="form-check"> Include semantic colors</label>
-        </div>
+        <label class="settings-row pg-semantics-toggle" for="pg-show-semantics">
+          <span class="settings-row-text">
+            <span class="settings-row-name">Include semantic colors</span>
+            <span class="settings-row-desc">Success, warning, error and info.</span>
+          </span>
+          <input type="checkbox" id="pg-show-semantics" class="form-check">
+        </label>
         <div class="pg-semantics-edit" id="pg-semantics-edit" style="display:none">
           <div class="pg-swatch-slot">
             <label class="pg-swatch-label">Success</label>
@@ -98,8 +105,8 @@
       </div>
 
       <!-- Live Preview -->
-      <div class="pg-preview content-card" id="pg-preview">
-        <div class="pg-preview-header">Live Preview</div>
+      <div class="pg-preview" id="pg-preview">
+        <div class="pg-preview-header settings-row-name">Live preview</div>
         <div class="pg-preview-body">
           <div class="pg-pv-gradient" id="pg-pv-gradient"></div>
           <div class="pg-preview-bar" id="pg-preview-bar">
@@ -134,16 +141,21 @@
         </div>
       </div>
     </div>
+  </section>
 
-    <!-- Save Controls -->
+  <section class="settings-panel" aria-labelledby="pg-save-head">
+    <header class="settings-panel-head">
+      <h2 class="settings-subhead" id="pg-save-head">Save</h2>
+    </header>
     <div class="pg-save-row flex-center">
       <input type="text" id="pg-name" class="pg-name-input form-input" placeholder="Preset name" maxlength="32">
       <input type="text" id="pg-desc" class="pg-desc-input form-input" placeholder="Short description (optional)" maxlength="64">
-      <button class="pg-save-btn action-button" id="pg-save-btn"><i data-lucide="save" style="width:12px;height:12px;vertical-align:-1px"></i> Save Preset</button>
-      <button class="pg-apply-btn action-button" id="pg-apply-btn"><i data-lucide="check" style="width:12px;height:12px;vertical-align:-1px"></i> Apply to Site</button>
+      <button class="pg-save-btn action-button" id="pg-save-btn"><i data-lucide="save"></i> Save Preset</button>
+      <button class="pg-apply-btn action-button" id="pg-apply-btn"><i data-lucide="check"></i> Apply to Site</button>
     </div>
     <div class="pg-toast" id="pg-toast"></div>
-  </div>
+  </section>
+</div>
 
 <script>
 (function () {

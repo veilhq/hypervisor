@@ -134,11 +134,10 @@ TOP_BAR = """\
                 <i data-lucide="info" class="nav-link-icon"></i>
                 <span class="nav-link-text">About</span>
               </a>
-              <div class="nav-link nav-link-action" id="nav-ref-btn">
+              <a href="/reference/index.html" class="nav-link">
                 <i data-lucide="text-search" class="nav-link-icon"></i>
                 <span class="nav-link-text">Reference</span>
-              </div>
-              <div class="nav-link-sub" id="nav-ref-list"></div>
+              </a>
             </div>
             <div class="nav-group">
               <div class="nav-group-label">Utilities</div>

@@ -264,8 +264,24 @@
       description: "Muted blue-grey base with a warm amber punch - ice and gold",
       accent: "#b8ccd8", warm: "#a8b8c8", cool: "#c0d0dc", comp: "#ffb000",
       semantics: { success: "#1dfd91", warning: "#fdb015", error: "#fc5c0d", info: "#0f9afc" }
+    },
+    "chase": {
+      name: "Chase",
+      description: "Glyph Chase blue field with a red punch and a five-step blue ramp",
+      accent: "#949eeb", warm: "#f28573", cool: "#3852fa", comp: "#e62e1f",
+      semantics: { success: "#33ff8c", warning: "#ffd933", error: "#f7471a", info: "#949eeb" },
+      ramp: ["#05050d", "#0d1473", "#1721cc", "#3852fa", "#949eeb"]
     }
   };
+
+  // Sets --ramp-0..4 from a preset's stops, or clears them so the tokens derive from --magnitude.
+  function applyRamp(stops) {
+    var root = document.documentElement;
+    for (var i = 0; i < 5; i++) {
+      if (stops && stops[i]) root.style.setProperty("--ramp-" + i, stops[i]);
+      else root.style.removeProperty("--ramp-" + i);
+    }
+  }
 
   var PALETTE_MODES = ["split", "triadic", "analogous", "square", "complement"];
   var PALETTE_LABELS = { split: "SPL", triadic: "TRI", analogous: "ANA", square: "SQR", complement: "CMP" };
@@ -341,6 +357,7 @@
       root.style.setProperty("--warning", "#b35900");
       root.style.setProperty("--error", "#cc0000");
       root.style.setProperty("--info", "#0000ff");
+      applyRamp(null);
 
       var encodedColor = encodeURIComponent("#0000ff");
       var cursorDefault = "url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='" + encodedColor + "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z'/></svg>\") 2 2, auto";
@@ -414,6 +431,7 @@
     root.style.setProperty("--error", "#ff3333");
     root.style.setProperty("--info", "#00cccc");
     root.style.setProperty("--surface-active", "var(--selected-wash)");
+    applyRamp(null);
   }
 
   function applyGradientMap(presetKey) {
@@ -455,6 +473,7 @@
       if (preset.semantics.error) root.style.setProperty("--error", preset.semantics.error);
       if (preset.semantics.info) root.style.setProperty("--info", preset.semantics.info);
     }
+    applyRamp(preset.ramp);
     root.style.setProperty("--surface-active", "var(--selected-wash)");
 
     // Update cursors

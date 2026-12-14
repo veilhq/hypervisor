@@ -1,16 +1,15 @@
 <!-- nav-meta: {"name": "Control Panel", "icon": "gauge", "order": 10} -->
-<h1><i data-lucide="gauge" class="utility-title-icon"></i> Control Panel</h1>
 <p class="utility-intro">Run state, logs, and document health for the hyper apps.</p>
 <div class="control-panel">
-  <nav class="control-panel-tabs tab-rail" role="tablist" aria-label="Control Panel sections">
-    <button class="nav-tab nav-tab-folder control-panel-tab" type="button" role="tab" data-panel="overview" aria-controls="cp-pane-overview">Overview</button>
-    <button class="nav-tab nav-tab-folder control-panel-tab" type="button" role="tab" data-panel="apps" aria-controls="cp-pane-apps">Apps</button>
-    <button class="nav-tab nav-tab-folder control-panel-tab" type="button" role="tab" data-panel="logs" aria-controls="cp-pane-logs">Logs</button>
-    <button class="nav-tab nav-tab-folder control-panel-tab" type="button" role="tab" data-panel="health" aria-controls="cp-pane-health">Health</button>
+  <nav class="control-panel-tabs settings-tabs tab-rail" role="tablist" aria-label="Control Panel sections">
+    <button class="nav-tab nav-tab-folder settings-tab control-panel-tab" id="cp-tab-overview" type="button" role="tab" data-panel="overview" aria-controls="cp-pane-overview">Overview</button>
+    <button class="nav-tab nav-tab-folder settings-tab control-panel-tab" id="cp-tab-apps" type="button" role="tab" data-panel="apps" aria-controls="cp-pane-apps">Apps</button>
+    <button class="nav-tab nav-tab-folder settings-tab control-panel-tab" id="cp-tab-logs" type="button" role="tab" data-panel="logs" aria-controls="cp-pane-logs">Logs</button>
+    <button class="nav-tab nav-tab-folder settings-tab control-panel-tab" id="cp-tab-health" type="button" role="tab" data-panel="health" aria-controls="cp-pane-health">Health</button>
   </nav>
 
   <!-- ===== Overview ===== -->
-  <section class="control-panel-pane" id="cp-pane-overview" data-panel="overview" role="tabpanel" hidden>
+  <section class="control-panel-pane settings-tab-panel" id="cp-pane-overview" data-panel="overview" role="tabpanel" aria-labelledby="cp-tab-overview" hidden>
     <div class="cp-stack">
       <div class="kpi-grid">
         <div class="kpi-tile kpi-tile-display">
@@ -88,7 +87,7 @@
   </section>
 
   <!-- ===== Apps ===== -->
-  <section class="control-panel-pane" id="cp-pane-apps" data-panel="apps" role="tabpanel" hidden>
+  <section class="control-panel-pane settings-tab-panel" id="cp-pane-apps" data-panel="apps" role="tabpanel" aria-labelledby="cp-tab-apps" hidden>
     <div class="cp-stack">
       <section class="dashboard-card cp-card">
         <header class="cp-card-head">
@@ -117,7 +116,7 @@
   </section>
 
   <!-- ===== Logs ===== -->
-  <section class="control-panel-pane" id="cp-pane-logs" data-panel="logs" role="tabpanel" hidden>
+  <section class="control-panel-pane settings-tab-panel" id="cp-pane-logs" data-panel="logs" role="tabpanel" aria-labelledby="cp-tab-logs" hidden>
     <section class="dashboard-card cp-card log-viewer-layout">
       <header class="cp-card-head log-toolbar">
         <input type="text" class="log-search-input form-input" id="log-search" placeholder="Filter..." aria-label="Filter log lines" spellcheck="false" autocomplete="off">
@@ -176,7 +175,7 @@
   </section>
 
   <!-- ===== Health ===== -->
-  <section class="control-panel-pane" id="cp-pane-health" data-panel="health" role="tabpanel" hidden>
+  <section class="control-panel-pane settings-tab-panel" id="cp-pane-health" data-panel="health" role="tabpanel" aria-labelledby="cp-tab-health" hidden>
     <div class="cp-stack health-dashboard">
       <div class="kpi-grid">
         <div class="kpi-tile kpi-tile-display" id="hd-total">
@@ -286,31 +285,16 @@
 
 <style>
 /* ===== Control Panel shell ===== */
+/* Shared sticky tab rail on top, then the active pane's dashboard cards. */
 .control-panel {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
-/* Tabs sit on the surface's top edge; the active tab covers the edge and opens into the surface. */
-.control-panel-tabs {
-  --tab-panel: var(--bg-raised);
-  position: absolute;
-  left: 0;
-  bottom: 100%;
-  margin-bottom: var(--space-6);
-  border-bottom: none;
-}
-.control-panel-tab {
-  padding: var(--space-2) var(--space-5);
-  line-height: var(--lh-ui);
-}
-/* Room above the surface for the tab row (tab height less the shared hairline). */
-.utility-surface:has(> .control-panel) {
-  margin-top: calc(var(--fs-mono) * var(--lh-ui) + var(--space-2) * 2);
-}
-.control-panel-pane[hidden] {
-  display: none;
+/* Pane content sits at the shared settings width, centered under the rail. */
+.control-panel-pane > * {
+  max-width: var(--settings-width);
+  margin-inline: auto;
 }
 .cp-stack {
   display: flex;

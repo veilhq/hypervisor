@@ -4,17 +4,19 @@
    --border-hair, transitions use --motion-*, and cards/badges/buttons
    use --radius. */
 
+/* Summary card, then the shared settings tab rail, then the active tab's card grid. */
 .dash {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-2) 0;
 }
 .dash-full { grid-column: 1 / -1; }
-/* Sprint summary panel - groups the header row + KPI tiles in one bordered
-   container spanning the full dashboard width. */
+/* Sprint summary card: header row + KPI tiles, aligned with the tab panels below. */
 .dash-summary {
-  grid-column: 1 / -1;
+  width: calc(100% - var(--space-5) * 2);
+  max-width: var(--settings-width);
+  box-sizing: border-box;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -59,29 +61,24 @@
   color: var(--text-dim);
   gap: var(--space-2);
 }
-.dash-card-title i { width: 14px; height: 14px; }
+.dash-card-title i { width: var(--icon-md); height: var(--icon-md); }
 .dash-kpi-label {
   font-size: var(--fs-mono);
   color: var(--text-muted);
 }
-/* .dash-header composes .flex-center (row + align-center). One row: title on
-   the left, sprint metadata pushed to the right of it, actions at the far end.
-   Local: the grid-column span, the underline, and vertical padding. */
+/* .dash-header composes .flex-center: sprint metadata on the left, actions at
+   the far end, with an underline above the KPI tiles. */
 .dash-header {
-  grid-column: 1 / -1;
   gap: var(--space-4);
-  padding: var(--space-2) 0;
+  padding: 0 0 var(--space-3);
   border-bottom: var(--border-hair) solid var(--border);
-  margin-bottom: 0;
   flex-wrap: wrap;
 }
-/* Sprint metadata sits just right of the title; actions get pushed to the end. */
 .dash-header-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-5);
-  margin-left: var(--space-4);
   font-size: var(--fs-mono);
   color: var(--text-muted);
 }
@@ -91,18 +88,6 @@
   gap: var(--space-2);
   margin-left: auto;
 }
-.dash-header h1 {
-  font-size: var(--fs-mono);
-  color: var(--text-bright);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.dash-header h1 i,
-.dash-header h1 svg,
-.dash-header h1 [data-lucide] { width: 18px; height: 18px; color: var(--text-muted); }
 .dash-meta {
   font-size: var(--fs-mono);
   color: var(--text-dim);
@@ -120,7 +105,7 @@
 }
 .dash-meta-strip-item i,
 .dash-meta-strip-item svg,
-.dash-meta-strip-item [data-lucide] { width: 11px; height: 11px; color: var(--text-dim); }
+.dash-meta-strip-item [data-lucide] { width: var(--icon-sm); height: var(--icon-sm); color: var(--text-dim); }
 .dash-meta-strip-value {
   color: var(--identifier);
 }
@@ -144,7 +129,7 @@
 }
 .dash-refresh-btn i,
 .dash-refresh-btn svg,
-.dash-refresh-btn [data-lucide] { width: 12px; height: 12px; }
+.dash-refresh-btn [data-lucide] { width: var(--icon-sm); height: var(--icon-sm); }
 .dash-refresh-btn.is-loading {
   pointer-events: none;
   opacity: 0.5;
@@ -230,35 +215,21 @@
 
 /* Responsive */
 @media (max-width: 700px) {
-  .dash { grid-template-columns: 1fr; }
+  .dash .dash-tab-panel { grid-template-columns: 1fr; }
   /* KPI tiles wrap to 2-up when the fixed 5-up row would be too cramped. */
   .dash-summary .kpi-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Tab switcher */
-/* Tabs compose the shared .nav-tab primitive (rounded rect, selected state).
-   Local styles add only sizing/typography; the active state comes from
-   .nav-tab-active, toggled by the JS. */
-.dash-tabs {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: var(--space-1);
-  margin-top: var(--space-6);
-  margin-bottom: var(--space-4);
-}
-.dash-tab {
-  padding: var(--space-2) var(--space-5);
-  font-family: var(--font);
-  font-size: var(--fs-mono);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-  cursor: pointer;
-}
-.dash-tab-panel { display: none; grid-column: 1 / -1; }
-.dash-tab-panel.is-active {
+/* Tabs compose the shared .settings-tabs rail; each panel is a two-column card
+   grid at the settings width, hidden via the hidden attribute. */
+.dash-tab-panel {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-4);
+  width: 100%;
+  max-width: calc(var(--settings-width) + var(--space-5) * 2);
+  box-sizing: border-box;
+  margin: 0 auto;
 }
 
 /* Commit list - composes .flex-stack (local: tighter gap). */
@@ -341,7 +312,7 @@
 .dash-conflict-files.expanded { display: block; }
 .dash-conflict-file { padding: var(--space-1) 0; }
 .dash-conflict-clear { color: var(--success); font-size: var(--fs-mono); padding: var(--space-2) var(--space-2); }
-.dash-conflict-clear svg { width: 14px; height: 14px; vertical-align: -2px; }
+.dash-conflict-clear svg { width: var(--icon-md); height: var(--icon-md); vertical-align: middle; }
 .dash-conflict-note { color: var(--text-dim); font-size: var(--fs-mono); padding: var(--space-1) var(--space-2); font-style: italic; }
 
 /* Pipeline list - composes .flex-stack (local: tighter gap). */
@@ -545,14 +516,14 @@
   <!-- /dash-summary -->
 
   <!-- Tab Switcher -->
-  <div class="dash-tabs">
-    <button class="dash-tab nav-tab nav-tab-active" data-tab="sprint">Sprint</button>
-    <button class="dash-tab nav-tab" data-tab="source">Source</button>
-    <button class="dash-tab nav-tab" data-tab="pipelines">Pipelines</button>
-  </div>
+  <nav class="dash-tabs settings-tabs tab-rail" role="tablist" aria-label="Dashboard sections">
+    <button class="dash-tab nav-tab nav-tab-folder settings-tab nav-tab-active" id="dash-tab-sprint" type="button" role="tab" data-tab="sprint" aria-controls="tab-sprint" aria-selected="true">Sprint</button>
+    <button class="dash-tab nav-tab nav-tab-folder settings-tab" id="dash-tab-source" type="button" role="tab" data-tab="source" aria-controls="tab-source" aria-selected="false" tabindex="-1">Source</button>
+    <button class="dash-tab nav-tab nav-tab-folder settings-tab" id="dash-tab-pipelines" type="button" role="tab" data-tab="pipelines" aria-controls="tab-pipelines" aria-selected="false" tabindex="-1">Pipelines</button>
+  </nav>
 
   <!-- Sprint Tab -->
-  <div class="dash-tab-panel is-active" id="tab-sprint">
+  <div class="dash-tab-panel settings-tab-panel" id="tab-sprint" role="tabpanel" aria-labelledby="dash-tab-sprint">
 
   <!-- Skeleton: sprint tab loading state -->
   <div class="dash-skeleton" id="sprint-loading">
@@ -670,7 +641,7 @@
   </div><!-- /tab-sprint -->
 
   <!-- Source Tab -->
-  <div class="dash-tab-panel" id="tab-source">
+  <div class="dash-tab-panel settings-tab-panel" id="tab-source" role="tabpanel" aria-labelledby="dash-tab-source" hidden>
     <!-- Skeleton: source tab loading state -->
     <div class="dash-skeleton" id="source-loading">
       <div class="dash-card dash-full content-card flex-stack">
@@ -716,7 +687,7 @@
   </div><!-- /tab-source -->
 
   <!-- Pipelines Tab -->
-  <div class="dash-tab-panel" id="tab-pipelines">
+  <div class="dash-tab-panel settings-tab-panel" id="tab-pipelines" role="tabpanel" aria-labelledby="dash-tab-pipelines" hidden>
     <!-- Skeleton: pipelines tab loading state -->
     <div class="dash-skeleton" id="pipelines-loading">
       <div class="dash-card dash-full content-card flex-stack">
@@ -762,8 +733,13 @@
   var ACTIVE_TAB_KEY = 'hv-dash-active-tab';
 
   function switchTab(tabName) {
-    tabs.forEach(function(t) { t.classList.toggle('nav-tab-active', t.getAttribute('data-tab') === tabName); });
-    panels.forEach(function(p) { p.classList.toggle('is-active', p.id === 'tab-' + tabName); });
+    tabs.forEach(function(t) {
+      var on = t.getAttribute('data-tab') === tabName;
+      t.classList.toggle('nav-tab-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function(p) { p.hidden = p.id !== 'tab-' + tabName; });
     try { localStorage.setItem(ACTIVE_TAB_KEY, tabName); } catch(e) {}
     // Manage pipeline auto-poll
     if (tabName === 'pipelines') startPipelinePoll();

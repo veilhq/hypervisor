@@ -45,7 +45,7 @@ def build_fragment(content_html, title, rel_path_str, toc_html="",
         rel_path_str: Relative path used for breadcrumbs and routing.
         toc_html: Table of contents HTML (the <ul> from markdown TOC extension).
         backlinks_html: Rendered backlinks section HTML.
-        page_type: One of: doc, index, home, utility, learn, pinboard.
+        page_type: One of: doc, index, home, utility, learn, learn-index, pinboard.
         source_path: Path to the source .md file (for writeback features).
 
     Returns:

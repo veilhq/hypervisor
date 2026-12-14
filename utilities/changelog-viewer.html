@@ -1,49 +1,35 @@
 <style>
-/* =========================================================================
-   Changelog Viewer - browsable release notes for kiro-cli (persistent archive,
-   pywebview.api.refresh_changelog()) and Claude Code (upstream CHANGELOG.md,
-   pywebview.api.refresh_claude_changelog()).
-   Self-contained styles, hyperkit tokens throughout. Layout from the shared
-   .utility-body primitive.
-   ========================================================================= */
-
-.cl-toolbar { flex-wrap: wrap; margin-bottom: var(--space-4); }
-.cl-filters { gap: var(--space-1); }
-/* .cl-filter composes .status-chip; only the toggle + interactive cursor are
-   local. Idle = outlined-muted silhouette; .active = filled accent (the JS
-   toggles .active, so the state lives here, not in swapped variant classes). */
-.cl-source-row { gap: var(--space-1); margin-bottom: var(--space-3); }
-.cl-filter,
-.cl-source {
+/* Changelog Viewer - release notes for kiro-cli and Claude Code. Source tabs, panels
+   and rows come from the shared settings vocabulary; this block keeps the filters,
+   version blocks and category colors. */
+.cl-toolbar { flex-wrap: wrap; gap: var(--space-2); }
+.cl-filters { gap: var(--space-1); flex-wrap: wrap; }
+/* .cl-filter composes .status-chip; idle is outlined, .active (set by JS) is filled. */
+.cl-filter {
   cursor: pointer;
   color: var(--text-muted);
   background: transparent;
   border: var(--border-hair) solid var(--border-strong);
 }
-.cl-filter:hover,
-.cl-source:hover { color: var(--interactive); border-color: var(--interactive); }
-.cl-filter.active,
-.cl-source.active {
+.cl-filter:hover { color: var(--interactive); border-color: var(--interactive); }
+.cl-filter.active {
   color: var(--bg);
   background: var(--selected);
   border-color: var(--selected);
 }
 .cl-refresh svg, .cl-refresh i { width: var(--icon-sm); height: var(--icon-sm); }
 .cl-meta {
-  margin-left: auto;
   font-size: var(--fs-mono);
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Version block - composes .content-card; adds the staggered reveal and
-   the latest-release accent wash. ---- */
+/* Version block composes .settings-panel; adds a staggered reveal by --cl-index. */
 .cl-version {
-  margin-bottom: var(--space-3);
-  overflow: hidden;
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateY(var(--space-1));
   animation: cl-rise var(--motion-slow) var(--ease) forwards;
+  animation-delay: calc(var(--motion-stagger) * var(--cl-index, 0));
 }
 @keyframes cl-rise {
   to { opacity: 1; transform: translateY(0); }
@@ -56,13 +42,15 @@ html.a11y-reduce-motion .cl-version { animation: none !important; opacity: 1; tr
 /* Latest release - brighter frame to draw the eye. */
 .cl-version.is-latest { border-color: var(--selected-border); }
 
+/* .cl-version-head composes .flex-center. */
 .cl-version-head {
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-bottom: var(--border-hair) solid var(--border);
+  padding-bottom: var(--space-2);
 }
 .cl-version-num {
-  font-size: var(--fs-mono);
+  font-family: var(--font-body);
+  font-size: var(--fs-prose-lg);
+  font-weight: var(--fw-semibold);
   color: var(--text-bright);
   font-variant-numeric: tabular-nums;
 }
@@ -102,13 +90,12 @@ html.a11y-reduce-motion .cl-version { animation: none !important; opacity: 1; tr
   font-variant-numeric: tabular-nums;
 }
 
-.cl-entries { padding: var(--space-1) 0 var(--space-2); }
+/* .cl-group-header composes .flex-center; the hairline separates categories. */
 .cl-group-header {
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-1);
+  padding: var(--space-2) 0 var(--space-1);
   border-top: var(--border-hair) solid var(--border);
 }
-.cl-group-header:first-child { border-top: none; }
 /* Category badge composes .label-badge; tone comes from the legend above. */
 .cl-type-badge { color: var(--badge-tone); border-color: var(--badge-tone); }
 .cl-group-count { font-size: var(--fs-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
@@ -117,7 +104,7 @@ html.a11y-reduce-motion .cl-version { animation: none !important; opacity: 1; tr
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-5);
+  padding: var(--space-1) 0 var(--space-1) var(--space-4);
   font-size: var(--fs-mono);
   line-height: var(--lh-body);
   color: var(--text-muted);
@@ -137,27 +124,32 @@ html.a11y-reduce-motion .cl-version { animation: none !important; opacity: 1; tr
 }
 </style>
 
-<div class="utility-body">
-  <h1 class="utility-title"><i data-lucide="scroll-text" class="utility-title-icon"></i> <span id="cl-title">Kiro CLI Changelog</span></h1>
+<nav class="cl-sources settings-tabs tab-rail" id="cl-sources" role="tablist" aria-label="Changelog source">
+  <button class="nav-tab nav-tab-folder settings-tab cl-source active" id="cl-source-kiro" type="button" role="tab" data-source="kiro" aria-selected="true" aria-controls="cl-panel">Kiro CLI</button>
+  <button class="nav-tab nav-tab-folder settings-tab cl-source" id="cl-source-claude-code" type="button" role="tab" data-source="claude-code" aria-selected="false" aria-controls="cl-panel">Claude Code</button>
+</nav>
 
-  <div class="cl-source-row flex-center" id="cl-sources">
-    <button class="cl-source status-chip active" data-source="kiro">Kiro CLI</button>
-    <button class="cl-source status-chip" data-source="claude-code">Claude Code</button>
-  </div>
-
-  <div class="cl-toolbar flex-center" id="cl-toolbar" style="display:none;">
-    <div class="cl-filters flex-center" id="cl-filters">
-      <button class="cl-filter status-chip active" data-type="all">All</button>
-      <button class="cl-filter status-chip" data-type="Added">Added</button>
-      <button class="cl-filter status-chip" data-type="Changed">Changed</button>
-      <button class="cl-filter status-chip" data-type="Fixed">Fixed</button>
-      <button class="cl-filter status-chip" data-type="Security">Security</button>
-      <button class="cl-filter status-chip" data-type="Deprecated">Deprecated</button>
+<div class="settings-tab-panel" id="cl-panel" role="tabpanel">
+  <section class="settings-panel" aria-labelledby="cl-title">
+    <header class="settings-panel-head">
+      <div class="flex-between">
+        <h2 class="settings-subhead" id="cl-title">Kiro CLI Changelog</h2>
+        <span class="cl-meta" id="cl-meta"></span>
+      </div>
+    </header>
+    <div class="cl-toolbar flex-center" id="cl-toolbar" style="display:none;">
+      <div class="cl-filters flex-center" id="cl-filters">
+        <button class="cl-filter status-chip active" data-type="all">All</button>
+        <button class="cl-filter status-chip" data-type="Added">Added</button>
+        <button class="cl-filter status-chip" data-type="Changed">Changed</button>
+        <button class="cl-filter status-chip" data-type="Fixed">Fixed</button>
+        <button class="cl-filter status-chip" data-type="Security">Security</button>
+        <button class="cl-filter status-chip" data-type="Deprecated">Deprecated</button>
+      </div>
+      <button class="cl-update action-button action-button-primary" id="cl-update" style="display:none;">Update Claude Code</button>
+      <button class="cl-refresh action-button" id="cl-refresh"><i data-lucide="refresh-cw"></i> Refresh</button>
     </div>
-    <button class="cl-update action-button action-button-primary" id="cl-update" style="display:none;">Update Claude Code</button>
-    <button class="cl-refresh action-button" id="cl-refresh"><i data-lucide="refresh-cw"></i> Refresh</button>
-    <span class="cl-meta" id="cl-meta"></span>
-  </div>
+  </section>
 
   <div id="cl-list">
     <div class="cl-empty" id="cl-loading">Loading changelog archive&hellip;</div>
@@ -204,10 +196,10 @@ html.a11y-reduce-motion .cl-version { animation: none !important; opacity: 1; tr
     });
 
     // Stagger the reveal so blocks cascade in rather than snapping together.
-    var delay = Math.min(index * 60, 400);
+    var step = Math.min(index, 8);
     var pending = source === "claude-code" && installed && isNewer(v.version, installed);
-    var cls = "cl-version content-card" + (isLatest ? " is-latest" : "") + (pending ? " is-new" : "");
-    var html = '<div class="' + cls + '" style="animation-delay:' + delay + 'ms">';
+    var cls = "cl-version settings-panel" + (isLatest ? " is-latest" : "") + (pending ? " is-new" : "");
+    var html = '<div class="' + cls + '" style="--cl-index:' + step + '">';
 
     html += '<div class="cl-version-head flex-center">';
     html += '<span class="cl-version-num">v' + esc(v.version) + '</span>';
@@ -251,7 +243,7 @@ html.a11y-reduce-motion .cl-version { animation: none !important; opacity: 1; tr
       toolbarEl.style.display = "none";
       return;
     }
-    toolbarEl.style.display = "flex";
+    toolbarEl.style.display = "";
     listEl.innerHTML = versions.map(function (v, i) {
       return renderVersion(v, i, i === 0);
     }).join("");
@@ -277,7 +269,7 @@ html.a11y-reduce-motion .cl-version { animation: none !important; opacity: 1; tr
     var btn = e.target.closest(".cl-filter");
     if (!btn) return;
     activeFilter = btn.dataset.type;
-    listEl.parentNode.querySelectorAll(".cl-filter").forEach(function (b) {
+    document.querySelectorAll(".cl-filter").forEach(function (b) {
       b.classList.toggle("active", b.dataset.type === activeFilter);
     });
     applyFilter();
@@ -334,7 +326,7 @@ html.a11y-reduce-motion .cl-version { animation: none !important; opacity: 1; tr
   updateBtn.addEventListener("click", function () {
     if (!window.pywebview || !window.pywebview.api || !window.pywebview.api.update_claude_cli) return;
     updateBtn.disabled = true;
-    updateBtn.textContent = "Updating…";
+    updateBtn.textContent = "Updating...";
     window.pywebview.api.update_claude_cli().then(function (result) {
       if (result && result.ok) {
         fetchData();
@@ -353,7 +345,10 @@ html.a11y-reduce-motion .cl-version { animation: none !important; opacity: 1; tr
     installed = null;
     titleEl.textContent = SOURCES[source].title;
     document.querySelectorAll(".cl-source").forEach(function (b) {
-      b.classList.toggle("active", b.dataset.source === source);
+      var on = b.dataset.source === source;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
     });
     metaEl.textContent = "";
     updateBtn.style.display = "none";
@@ -361,6 +356,15 @@ html.a11y-reduce-motion .cl-version { animation: none !important; opacity: 1; tr
     toolbarEl.style.display = "none";
     fetchData();
   });
+
+  // Arrow-key navigation and roving tabindex for the source tabs.
+  if (window.HvTabs) {
+    window.HvTabs.register({
+      tablist: "cl-sources",
+      tabSelector: ".cl-source",
+      onSelect: function (tab) { tab.click(); }
+    });
+  }
 
   fetchData();
 })();

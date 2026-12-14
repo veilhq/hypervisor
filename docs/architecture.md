@@ -101,8 +101,7 @@ How the Hypervisor build pipeline works — from markdown source to browsable st
 │       │   └── zz-accessibility.js  # Accessibility panel + IIFE close (must be last)
 │       ├── webgl/              # WebGL2 integration layer (loads after features, before screensaver)
 │       │   └── 00-hypergl.js   # HyperGL — zero-dep WebGL2 runtime for GPU shader effects
-│       └── screensaver/        # Screensaver engine + modes (00-* first, zz-* last)
-│           ├── 00-engine-head.js    # Engine IIFE open, shared helpers, DOM overlay, state
+│       └── screensaver/        # Screensaver modes (engine + glyph chase come from HyperKit)
 │           ├── particles.js    # Mode: SPH fluid particles with mouse interaction
 │           ├── starfield.js    # Mode: Starfield fly-through
 │           ├── worm.js         # Mode: Wandering worm trails
@@ -115,8 +114,7 @@ How the Hypervisor build pipeline works — from markdown source to browsable st
 │           ├── gl-particles.js # Mode: GPU fluid particles (50k, transform feedback)
 │           ├── gl-contour.js   # Mode: GPU topographic isolines (WebGL2 via HyperGL)
 │           ├── orbits.js       # Mode: great-circle arc sphere (2D canvas)
-│           ├── cubefold.js     # Mode: wireframe cube <-> hex star (2D canvas)
-│           └── zz-engine-tail.js    # Engine tail: public API, activate/dismiss, idle timer
+│           └── cubefold.js     # Mode: wireframe cube <-> hex star (2D canvas)
 ├── docs/                       # Hypervisor's own documentation (this file lives here)
 │   ├── README.md
 │   ├── SETUP.md
@@ -346,11 +344,10 @@ JS lives in `assets/js/` organized into four subdirectories. During build, `buil
 |--------|-------|
 | `00-hypergl.js` | HyperGL — zero-dependency WebGL2 runtime: shader compilation, program linking, uniform management, fullscreen triangle, resize handling. Used by `gl-*` screensaver modes. |
 
-**`screensaver/`** — Screensaver engine and modes (`00-*` first, `zz-*` last):
+**`screensaver/`** - Screensaver modes. The engine and the Glyph Chase mode are shared HyperKit modules (`.hyperkit/js/screensaver-engine-head.js`, `screensaver-glyph-chase.js`, `screensaver-engine-tail.js`), loaded from `js/kit/` before these, so Hyperbridge runs the same screensaver. Modes self-register into `window.ssModes`; the engine reads that map lazily.
 
 | Module | Scope |
 |--------|-------|
-| `00-engine-head.js` | Screensaver IIFE open, shared helpers, DOM overlay, state variables |
 | `particles.js` | Mode: SPH fluid particles with mouse interaction (CPU) |
 | `starfield.js` | Mode: Starfield fly-through |
 | `worm.js` | Mode: Wandering worm trails |
@@ -364,7 +361,6 @@ JS lives in `assets/js/` organized into four subdirectories. During build, `buil
 | `gl-contour.js` | Mode: GPU topographic isolines — FBM height field banded inside a disc, `fwidth()` antialiased (WebGL2 via HyperGL) |
 | `orbits.js` | Mode: great-circle arcs weaving a sphere — accumulate, hold, shatter, reform (2D canvas) |
 | `cubefold.js` | Mode: wireframe cube folding into a hex star — per-edge midpoint collapse with velocity-driven chromatic split (2D canvas) |
-| `zz-engine-tail.js` | Screensaver engine tail: public API, activate/dismiss, idle timer, events |
 
 ### Adding New Styles
 

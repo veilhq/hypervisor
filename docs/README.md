@@ -115,8 +115,7 @@ Hypervisor is a zero-framework tool: a Python entry point (`build.py`) backed by
 │       │   └── zz-accessibility.js  # A11y panel + IIFE close (must be last)
 │       ├── webgl/              # WebGL2 integration layer
 │       │   └── 00-hypergl.js   # HyperGL runtime for GPU shader effects
-│       └── screensaver/        # Screensaver engine + modes
-│           ├── 00-engine-head.js    # Engine open, helpers, overlay
+│       └── screensaver/        # Screensaver modes (engine + glyph chase come from HyperKit)
 │           ├── particles.js    # Mode: SPH fluid particles (CPU)
 │           ├── starfield.js    # Mode: Starfield fly-through
 │           ├── worm.js         # Mode: Wandering worm trails
@@ -129,8 +128,7 @@ Hypervisor is a zero-framework tool: a Python entry point (`build.py`) backed by
 │           ├── gl-particles.js # Mode: GPU fluid particles (WebGL2)
 │           ├── gl-contour.js   # Mode: GPU topographic isolines (WebGL2)
 │           ├── orbits.js       # Mode: great-circle arc sphere (2D canvas)
-│           ├── cubefold.js     # Mode: wireframe cube <-> hex star (2D canvas)
-│           └── zz-engine-tail.js    # Engine tail: API, idle timer
+│           └── cubefold.js     # Mode: wireframe cube <-> hex star (2D canvas)
 ├── docs/                       # Hypervisor documentation
 │   ├── README.md               # This file
 │   ├── SETUP.md                # Setup guide for new workspaces

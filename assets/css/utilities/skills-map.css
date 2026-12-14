@@ -1,20 +1,16 @@
-/* ===== Kiro Skills Map (page chrome) =====
-   Rows use the shared .skill-row primitive (hyperkit/css/cards.css).
-   This file styles only the page-level chrome: intro, toolbar, search,
-   stats, and empty state. Layout comes from the shared .utility-body
-   primitive. Tokens from hyperkit/css/tokens.css. */
-
+/* Skills Map page chrome: toolbar, search, stats and empty state. Rows use the
+   shared .skill-row primitive inside a shared .settings-panel. */
 
 /* ---- Toolbar ---- */
 .skills-toolbar {
   gap: var(--space-4);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-3);
   flex-wrap: wrap;
 }
 .skills-search-wrap {
   position: relative;
-  flex: 1 1 320px;
-  min-width: 220px;
+  flex: 1 1 calc(var(--space-6) * 10);
+  min-width: calc(var(--space-6) * 7);
 }
 .skills-search-icon {
   position: absolute;

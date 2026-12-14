@@ -100,7 +100,8 @@
   align-items: center;
   min-height: var(--ss-row-h);
 }
-.ss-setting-row label {
+.ss-setting-row label,
+.ss-setting-label {
   font-size: var(--fs-mono);
   color: var(--text-muted);
   text-transform: uppercase;
@@ -113,6 +114,16 @@
   height: var(--ss-row-h);
   line-height: var(--lh-tight);
   flex-shrink: 0;
+}
+/* Composes .segmented; matches the selects' width and row height. */
+.ss-setting-row .segmented {
+  width: 9rem;
+  height: var(--ss-row-h);
+  flex-shrink: 0;
+}
+.ss-setting-row .segmented-option {
+  padding: 0 var(--space-1);
+  line-height: var(--lh-tight);
 }
 /* Checkbox drawn as a hairline cell that fills with --selected when on (the
    dot-matrix lit-cell motif); same width as the selects' right edge. */

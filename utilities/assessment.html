@@ -1,91 +1,107 @@
-<div class="utility-body-split" style="--util-aside:280px">
+<nav class="quiz-tabs settings-tabs tab-rail" role="tablist" aria-label="Assessment sections">
+  <button class="nav-tab nav-tab-folder settings-tab quiz-tab nav-tab-active" id="quiz-tab-quiz" type="button" role="tab" data-tab="quiz" aria-selected="true" aria-controls="panel-quiz">Quiz</button>
+  <button class="nav-tab nav-tab-folder settings-tab quiz-tab" id="quiz-tab-guide" type="button" role="tab" data-tab="guide" aria-selected="false" aria-controls="panel-guide">Study Guide</button>
+</nav>
+
+<div class="utility-body-split settings-tab-panel" style="--util-aside:280px">
   <div class="quiz-container">
-    <h1><i data-lucide="file-check" class="utility-title-icon"></i> Assessment <span id="quiz-dataset-title" class="quiz-dataset-title"></span></h1>
-    <div class="quiz-tabs">
-      <button class="quiz-tab active" data-tab="quiz"><i data-lucide="pen-tool" style="width:11px;height:11px;vertical-align:-1px"></i> Quiz</button>
-      <button class="quiz-tab" data-tab="guide"><i data-lucide="book-open" style="width:11px;height:11px;vertical-align:-1px"></i> Study Guide</button>
-    </div>
-
-    <div class="quiz-tab-panel" id="panel-guide" style="display:none">
-      <div class="guide-nav" id="guide-nav"></div>
+    <section class="quiz-tab-panel" id="panel-guide" role="tabpanel" aria-labelledby="quiz-tab-guide" hidden>
+      <div class="settings-panel">
+        <header class="settings-panel-head">
+          <h2 class="settings-subhead">Study guide</h2>
+        </header>
+        <div class="guide-nav" id="guide-nav"></div>
+      </div>
       <div class="guide-content" id="guide-content"></div>
-    </div>
+    </section>
 
-    <div class="quiz-tab-panel" id="panel-quiz">
-    <div class="quiz-meta flex-center" id="quiz-meta">
-      <span class="quiz-meta-item" id="quiz-score-display">0 / 0</span>
-      <span class="quiz-meta-sep">|</span>
-      <span class="quiz-meta-item" id="quiz-progress">Question 1</span>
-      <span class="quiz-meta-sep">|</span>
-      <span class="quiz-meta-item" id="quiz-pct">0%</span>
-    </div>
-    <div class="quiz-progress-bar progress-track"><div class="quiz-progress-fill progress-fill" id="quiz-progress-fill"></div></div>
+    <section class="quiz-tab-panel" id="panel-quiz" role="tabpanel" aria-labelledby="quiz-tab-quiz">
+      <div class="quiz-card settings-panel" id="quiz-card">
+        <header class="settings-panel-head">
+          <h2 class="settings-subhead">Practice quiz <span id="quiz-dataset-title" class="quiz-dataset-title"></span></h2>
+          <div class="quiz-meta flex-center" id="quiz-meta">
+            <span class="quiz-meta-item" id="quiz-score-display">0 / 0</span>
+            <span class="quiz-meta-sep">|</span>
+            <span class="quiz-meta-item" id="quiz-progress">Question 1</span>
+            <span class="quiz-meta-sep">|</span>
+            <span class="quiz-meta-item" id="quiz-pct">0%</span>
+          </div>
+          <div class="quiz-progress-bar progress-track"><div class="quiz-progress-fill progress-fill" id="quiz-progress-fill"></div></div>
+        </header>
+        <div class="quiz-card-tags flex-center">
+          <span class="quiz-domain" id="quiz-domain"></span>
+          <span class="quiz-type-tag status-chip status-chip-outlined-muted" id="quiz-type-tag"></span>
+          <span class="quiz-multi-tag status-chip status-chip-outlined-accent" id="quiz-multi-tag" style="display:none">SELECT <span id="quiz-pick-count"></span></span>
+        </div>
+        <div class="quiz-question" id="quiz-question"></div>
+        <div class="quiz-options flex-stack" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+        <div class="quiz-actions" id="quiz-actions">
+          <button class="quiz-btn quiz-btn-check action-button" id="quiz-check" disabled>check</button>
+          <button class="quiz-btn quiz-btn-next action-button" id="quiz-next" style="display:none">next</button>
+        </div>
+      </div>
 
-    <div class="quiz-card content-card" id="quiz-card">
-      <div class="quiz-card-tags flex-center">
-        <span class="quiz-domain" id="quiz-domain"></span>
-        <span class="quiz-type-tag status-chip status-chip-outlined-muted" id="quiz-type-tag"></span>
-        <span class="quiz-multi-tag status-chip status-chip-outlined-accent" id="quiz-multi-tag" style="display:none">SELECT <span id="quiz-pick-count"></span></span>
+      <div class="quiz-summary settings-panel" id="quiz-summary" style="display:none">
+        <div class="quiz-summary-score" id="quiz-summary-score"></div>
+        <div class="quiz-summary-breakdown" id="quiz-summary-breakdown"></div>
+        <div class="quiz-summary-actions flex-center-all">
+          <button class="quiz-btn quiz-btn-check action-button" id="quiz-restart">restart</button>
+          <button class="quiz-btn quiz-btn-next action-button" id="quiz-review">review missed</button>
+        </div>
       </div>
-      <div class="quiz-question" id="quiz-question"></div>
-      <div class="quiz-options flex-stack" id="quiz-options"></div>
-      <div class="quiz-feedback" id="quiz-feedback"></div>
-      <div class="quiz-actions" id="quiz-actions">
-        <button class="quiz-btn quiz-btn-check action-button" id="quiz-check" disabled>check</button>
-        <button class="quiz-btn quiz-btn-next action-button" id="quiz-next" style="display:none">next</button>
-      </div>
-    </div>
-
-    <div class="quiz-summary content-card" id="quiz-summary" style="display:none">
-      <div class="quiz-summary-score" id="quiz-summary-score"></div>
-      <div class="quiz-summary-breakdown" id="quiz-summary-breakdown"></div>
-      <div class="quiz-summary-actions flex-center-all">
-        <button class="quiz-btn quiz-btn-check action-button" id="quiz-restart">restart</button>
-        <button class="quiz-btn quiz-btn-next action-button" id="quiz-review">review missed</button>
-      </div>
-    </div>
-    </div><!-- /panel-quiz -->
+    </section>
   </div>
 
-  <div class="quiz-sidebar content-card">
-    <div class="quiz-sidebar-header flex-center">
-      <span><i data-lucide="database" style="width:12px;height:12px;vertical-align:-1px"></i> Dataset</span>
-    </div>
-    <div class="quiz-sidebar-body">
-      <div class="quiz-setting">
-        <select id="quiz-dataset-select" class="form-select"></select>
+  <aside class="quiz-sidebar">
+    <section class="settings-panel" aria-labelledby="quiz-dataset-head">
+      <header class="settings-panel-head">
+        <h2 class="settings-subhead" id="quiz-dataset-head">Dataset</h2>
+      </header>
+      <div class="settings-list">
+        <div class="settings-row settings-row-stack">
+          <select id="quiz-dataset-select" class="form-select" aria-label="Dataset"></select>
+        </div>
       </div>
-    </div>
-    <div class="quiz-sidebar-header flex-center">
-      <span><i data-lucide="settings-2" style="width:12px;height:12px;vertical-align:-1px"></i> Settings</span>
-    </div>
-    <div class="quiz-sidebar-body">
-      <div class="quiz-setting">
-        <label for="quiz-count">Questions</label>
-        <select id="quiz-count" class="form-select"></select>
-      </div>
-      <div class="quiz-setting">
-        <label>Domains</label>
-        <div class="quiz-domain-filters" id="quiz-domain-filters"></div>
-      </div>
-      <div class="quiz-setting">
-        <label><input type="checkbox" id="quiz-weighted" class="form-check" checked> Exam-weighted distribution</label>
-      </div>
-      <div class="quiz-setting">
-        <label><input type="checkbox" id="quiz-shuffle" class="form-check" checked> Shuffle answers</label>
+    </section>
+
+    <section class="settings-panel" aria-labelledby="quiz-settings-head">
+      <header class="settings-panel-head">
+        <h2 class="settings-subhead" id="quiz-settings-head">Settings</h2>
+      </header>
+      <div class="settings-list">
+        <div class="settings-row settings-row-stack">
+          <label class="settings-row-name" for="quiz-count">Questions</label>
+          <select id="quiz-count" class="form-select"></select>
+        </div>
+        <div class="settings-row settings-row-stack">
+          <span class="settings-row-name">Domains</span>
+          <div class="quiz-domain-filters flex-stack" id="quiz-domain-filters"></div>
+        </div>
+        <label class="settings-row" for="quiz-weighted">
+          <span class="settings-row-name">Exam-weighted distribution</span>
+          <input type="checkbox" id="quiz-weighted" class="form-check" checked>
+        </label>
+        <label class="settings-row" for="quiz-shuffle">
+          <span class="settings-row-name">Shuffle answers</span>
+          <input type="checkbox" id="quiz-shuffle" class="form-check" checked>
+        </label>
       </div>
       <button class="quiz-btn quiz-btn-check quiz-new-btn action-button" id="quiz-new">new quiz</button>
-    </div>
-    <div class="quiz-sidebar-header flex-center" style="margin-top:var(--space-2)">
-      <span><i data-lucide="bar-chart-3" style="width:12px;height:12px;vertical-align:-1px"></i> Session</span>
-    </div>
-    <div class="quiz-sidebar-body">
-      <div class="quiz-stat-row flex-between"><span>Attempted</span><span id="quiz-stat-attempted">0</span></div>
-      <div class="quiz-stat-row flex-between"><span>Correct</span><span id="quiz-stat-correct" class="pw-str-strong">0</span></div>
-      <div class="quiz-stat-row flex-between"><span>Incorrect</span><span id="quiz-stat-incorrect" class="pw-str-weak">0</span></div>
-      <div class="quiz-stat-row flex-between"><span>Accuracy</span><span id="quiz-stat-accuracy">&mdash;</span></div>
-    </div>
-  </div>
+    </section>
+
+    <section class="settings-panel" aria-labelledby="quiz-session-head">
+      <header class="settings-panel-head">
+        <h2 class="settings-subhead" id="quiz-session-head">Session</h2>
+      </header>
+      <div class="settings-list">
+        <div class="settings-row"><span class="settings-row-name">Attempted</span><span class="settings-row-value" id="quiz-stat-attempted">0</span></div>
+        <div class="settings-row"><span class="settings-row-name">Correct</span><span class="settings-row-value quiz-stat-good" id="quiz-stat-correct">0</span></div>
+        <div class="settings-row"><span class="settings-row-name">Incorrect</span><span class="settings-row-value quiz-stat-bad" id="quiz-stat-incorrect">0</span></div>
+        <div class="settings-row"><span class="settings-row-name">Accuracy</span><span class="settings-row-value" id="quiz-stat-accuracy">&mdash;</span></div>
+      </div>
+    </section>
+  </aside>
 </div>
 
 <!-- Dataset registry (lists available datasets) -->

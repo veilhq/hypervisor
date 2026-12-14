@@ -2,6 +2,9 @@
 <div class="style-guide markdown-body">
 <style>
 /* Specimen classes for the style guide: token-only, no inline styles. */
+/* The guide runs full width; its Settings page showcase keeps the shared default width. */
+.style-guide { --settings-width: none; }
+.style-guide .settings-page { --settings-width: initial; }
 .sg-t-mono { font-size: var(--fs-mono); }
 .sg-t-sm, .sg-t-ui, .sg-t-body, .sg-t-lg, .sg-t-xl { font-family: var(--font-body); }
 .sg-t-sm { font-size: var(--fs-prose-sm); }
@@ -60,6 +63,11 @@
 .sg-surf-bg-card-hover { background: var(--bg-card-hover); }
 .sg-surf-bg-raised { background: var(--bg-raised); }
 .sg-surf-bg-raised-2 { background: var(--bg-raised-2); }
+.sg-ramp-0 { background: var(--ramp-0); }
+.sg-ramp-1 { background: var(--ramp-1); }
+.sg-ramp-2 { background: var(--ramp-2); }
+.sg-ramp-3 { background: var(--ramp-3); }
+.sg-ramp-4 { background: var(--ramp-4); }
 .sg-tone { border-color: var(--sg-tone); }
 .sg-tone .sg-swatch-chip { background: var(--sg-tone); }
 .sg-tone .sg-swatch-name { color: var(--sg-tone); }
@@ -97,7 +105,6 @@
 .sg-shadow-panel { background: var(--bg-card); box-shadow: var(--shadow-panel); }
 .sg-shadow-glow { background: var(--bg-card); box-shadow: var(--shadow-glow); }
 .sg-shadow-drawer { background: var(--bg-raised); box-shadow: var(--shadow-drawer); }
-.sg-shadow-drawer-closed { background: var(--bg-raised); box-shadow: var(--shadow-drawer-closed); }
 .sg-motion-instant { transition: transform var(--motion-instant) var(--ease); }
 .sg-motion-tick { transition: transform var(--motion-tick) var(--ease); }
 .sg-motion-fast { transition: transform var(--motion-fast) var(--ease); }
@@ -216,10 +223,10 @@
   </div>
 
   <div class="sg-card" data-cat="tokens">
-    <div class="sg-card-head"><span class="sg-card-title">Display Tier</span><span class="sg-card-note">.utility-title / --fs-display-num</span></div>
+    <div class="sg-card-head"><span class="sg-card-title">Display Tier</span><span class="sg-card-note">.settings-page-title / --fs-display-num</span></div>
     <div class="sg-card-body">
       <span class="sg-spec-label">page title</span>
-      <h1 class="utility-title">Page title</h1>
+      <h1 class="settings-page-title">Page title</h1>
       <span class="sg-spec-label">hero numeral, zero-padded below ten (HvUtils.pad2)</span>
       <span class="sg-t-display-num">07</span>
       <p class="sg-note">Host Grotesk at <code>--fw-extrabold</code> with <code>--track-display</code>. Page titles and hero numerals only; document titles stay on the prose scale, and bare count readouts below ten take a leading zero.</p>
@@ -412,7 +419,6 @@
       <div class="sg-swatch sg-shadow-panel"><div class="sg-swatch-name">--shadow-panel</div></div>
       <div class="sg-swatch sg-shadow-glow"><div class="sg-swatch-name">--shadow-glow</div></div>
       <div class="sg-swatch sg-shadow-drawer"><div class="sg-swatch-name">--shadow-drawer</div></div>
-      <div class="sg-swatch sg-shadow-drawer-closed"><div class="sg-swatch-name">--shadow-drawer-closed</div></div>
       <p class="sg-note">Flat by default. Only the drawer surfaces and the modal float (<code>--shadow-panel</code>) carry shadow; <code>--shadow-hover</code> and <code>--shadow-glow</code> resolve to none.</p>
     </div>
   </div>
@@ -665,8 +671,66 @@
       <button class="switch sg-switch" type="button" role="switch" aria-checked="false" aria-label="Example setting"><span class="switch-goo"></span></button>
       <button class="switch sg-switch" type="button" role="switch" aria-checked="true" aria-label="Example setting on"><span class="switch-goo"></span></button>
       <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Unavailable setting" disabled><span class="switch-goo"></span></button>
-      <svg class="switch-filter" aria-hidden="true"><filter id="hk-switch-goo" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6"/></filter></svg>
       <p class="sg-note">On/off control for a persisted setting: a <code>button role="switch"</code> whose <code>aria-checked</code> drives the look. Off rests in grey ink; on takes <code>--selected</code>. Two dots in a goo-filtered layer stretch apart and merge as it flips (metaball); <code>switch.js</code> supplies the filter. Label it with the setting row's name, not words inside the control.</p>
+    </div>
+  </div>
+
+  <div class="sg-card" data-cat="containers">
+    <div class="sg-card-head"><span class="sg-card-title">Settings page</span><span class="sg-card-note">.settings-page / .settings-panel / .settings-row</span></div>
+    <div class="sg-card-body">
+      <div class="settings-page">
+        <header class="settings-page-head">
+          <h2 class="settings-page-title">Settings</h2>
+          <p class="settings-page-hint">Display head over an optional folder-tab rail and flat card panels of rows.</p>
+        </header>
+        <nav class="settings-tabs tab-rail" id="sg-settings-tabs" aria-label="Settings sections">
+          <button class="nav-tab nav-tab-folder nav-tab-active settings-tab" id="sg-settings-tabbtn-general" type="button" data-tab="general" aria-selected="true" aria-controls="sg-settings-tab-general">General</button>
+          <button class="nav-tab nav-tab-folder settings-tab" id="sg-settings-tabbtn-about" type="button" data-tab="about" aria-selected="false" aria-controls="sg-settings-tab-about">About</button>
+        </nav>
+        <div class="settings-tab-panel" id="sg-settings-tab-general" role="tabpanel" aria-labelledby="sg-settings-tabbtn-general">
+          <section class="settings-panel" aria-labelledby="sg-settings-appearance">
+            <header class="settings-panel-head">
+              <h3 class="settings-subhead" id="sg-settings-appearance">Appearance</h3>
+              <p class="settings-row-desc">One group of settings per panel.</p>
+            </header>
+            <div class="settings-list">
+              <div class="settings-row">
+                <span class="settings-row-text"><span class="settings-row-name">Reduce motion</span><span class="settings-row-desc">Switch on the right of a name and description.</span></span>
+                <button class="switch sg-switch" type="button" role="switch" aria-checked="true" aria-label="Reduce motion"><span class="switch-goo"></span></button>
+              </div>
+              <div class="settings-row">
+                <span class="settings-row-text"><span class="settings-row-name">Density</span><span class="settings-row-desc">Segmented picker for a few exclusive options.</span></span>
+                <div class="segmented" style="--segment-count:2;--segment-index:0" role="group" aria-label="Density">
+                  <button class="segmented-option" type="button" aria-pressed="true">Comfortable</button>
+                  <button class="segmented-option" type="button" aria-pressed="false">Compact</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-row-text"><span class="settings-row-name">Theme</span><span class="settings-row-desc">Select for a longer list.</span></span>
+                <select class="form-select settings-select" aria-label="Theme"><option>Dark</option><option>Light</option></select>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="settings-tab-panel" id="sg-settings-tab-about" role="tabpanel" aria-labelledby="sg-settings-tabbtn-about" hidden>
+          <section class="settings-panel" aria-labelledby="sg-settings-build">
+            <header class="settings-panel-head">
+              <h3 class="settings-subhead" id="sg-settings-build">Build</h3>
+            </header>
+            <div class="settings-list">
+              <div class="settings-row">
+                <span class="settings-row-text"><span class="settings-row-name">Version</span></span>
+                <span class="settings-row-value">0.42.1</span>
+              </div>
+              <div class="settings-row settings-row-stack">
+                <span class="settings-row-text"><span class="settings-row-name">Install path</span><span class="settings-row-desc">Stacked row: the control or value wraps under the text.</span></span>
+                <span class="settings-row-value">C:/tools/hyper</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <p class="sg-note">The shared settings layout: <code>.settings-page</code> with a <code>.settings-page-head</code> (title, hint, optional <code>.settings-page-back</code>), an optional <code>.settings-tabs</code> folder-tab rail driven by HvTabs, and <code>.settings-panel</code> cards holding <code>.settings-row</code> label-and-control rows. Panels cap at <code>--settings-width</code> (default 48rem); HvSettings builds rows, segmented pickers and switches from script.</p>
     </div>
   </div>
 
@@ -1498,6 +1562,24 @@
   </div>
 
   <div class="sg-card" data-cat="content">
+    <div class="sg-card-head"><span class="sg-card-title">Magnitude Ramp</span><span class="sg-card-note">--ramp-0..4 / cellBar ramp</span></div>
+    <div class="sg-card-body">
+      <span class="sg-spec-label">steps (derived from --magnitude; a preset may set its own)</span>
+      <div class="sg-swatch-grid">
+        <div class="sg-swatch sg-ramp-0"><div class="sg-swatch-name">--ramp-0</div><div class="sg-swatch-val">empty</div></div>
+        <div class="sg-swatch sg-ramp-1"><div class="sg-swatch-name">--ramp-1</div><div class="sg-swatch-val">low</div></div>
+        <div class="sg-swatch sg-ramp-2"><div class="sg-swatch-name">--ramp-2</div><div class="sg-swatch-val">mid</div></div>
+        <div class="sg-swatch sg-ramp-3"><div class="sg-swatch-name">--ramp-3</div><div class="sg-swatch-val">high</div></div>
+        <div class="sg-swatch sg-ramp-4"><div class="sg-swatch-name">--ramp-4</div><div class="sg-swatch-val">full</div></div>
+      </div>
+      <span class="sg-spec-label">cellBar ramp (30 / 100)</span>
+      <div id="sg-cellbar-ramp-low"></div>
+      <span class="sg-spec-label">cellBar ramp (100 / 100)</span>
+      <div id="sg-cellbar-ramp-full"></div>
+    </div>
+  </div>
+
+  <div class="sg-card" data-cat="content">
     <div class="sg-card-head"><span class="sg-card-title">Segment Display</span><span class="sg-card-note">HvViz.segmentDisplay</span></div>
     <div class="sg-card-body">
       <span class="sg-spec-label">numeric readout</span>
@@ -1539,6 +1621,28 @@ document.querySelectorAll('.sg-switch').forEach(function(item) {
 </script>
 <script>
 (function() {
+  // Settings showcase: folder tabs swap panels through HvTabs.
+  var rail = document.getElementById('sg-settings-tabs');
+  if (!rail) return;
+  function show(tab) {
+    rail.querySelectorAll('.settings-tab').forEach(function(t) {
+      var on = t === tab;
+      t.classList.toggle('nav-tab-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    });
+  }
+  rail.addEventListener('click', function(e) {
+    var tab = e.target.closest('.settings-tab');
+    if (tab) show(tab);
+  });
+  if (window.HvTabs) HvTabs.register({ tablist: rail, tabSelector: '.settings-tab', onSelect: show });
+})();
+</script>
+<script>
+(function() {
   var toolbar = document.getElementById('sg-toolbar');
   var masonry = document.getElementById('sg-masonry');
   if (!toolbar || !masonry) return;
@@ -1569,6 +1673,8 @@ document.querySelectorAll('.sg-switch').forEach(function(item) {
       value: now.getHours() * 60 + now.getMinutes(), max: 1440, cells: 24
     });
     HvViz.cellBar('sg-cellbar-half', { value: 5, max: 10 });
+    HvViz.cellBar('sg-cellbar-ramp-low', { value: 30, max: 100, cells: 20, ramp: true });
+    HvViz.cellBar('sg-cellbar-ramp-full', { value: 100, max: 100, cells: 20, ramp: true });
     HvViz.segmentDisplay('sg-seg', { value: '12:34:56' });
     HvViz.flip('sg-flip', { value: '12:34' });
   }

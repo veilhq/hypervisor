@@ -228,7 +228,7 @@
       // Immediate swap (reload or a11y)
       doSwap(fragment);
       doPostSwap(fragment);
-    } else if (fragment.pageType === "doc") {
+    } else if (isDocumentPage(fragment)) {
       // Doc pages: the surface's own dirSurfaceIn entrance (driven by .animate-in
       // in doSwap) is the sole animation. Running the rt-fade content transition
       // on the same #content-target element fought that animation for opacity,
@@ -255,6 +255,12 @@
     }
   }
 
+  // Markdown documents (workspace docs and learn chapters) read inside the
+  // recessed document surface.
+  function isDocumentPage(fragment) {
+    return fragment.pageType === "doc" || fragment.pageType === "learn";
+  }
+
   function doSwap(fragment) {
     // Swap content
     if (contentTarget) {
@@ -264,15 +270,14 @@
     // Directory-index pages render as an edge-to-edge recessed drawer; the
     // page shell drops its content padding and becomes a flex column so the
     // surface can fill to the bottom. The pinboard adopts the same drawer.
-    // Document pages get a sibling surface (page-doc-surface) - the reading
+    // Document and learn pages get a sibling surface (page-doc-surface) - the reading
     // content sits inside a recessed, grows-with-content surface.
-    // Utility pages get page-utility - the raised utility-surface spans the
-    // content area edge-to-edge and fills to the bottom, same as the drawer.
-    // Other page types keep standard padding.
+    // Utility pages get page-utility as a page-type hook; they keep standard
+    // padding and lay out as a shared settings page. Other types keep it too.
     if (pageMain) {
       var isDrawer = fragment.pageType === "index" || fragment.pageType === "pinboard";
       pageMain.classList.toggle("page-dir-index", isDrawer);
-      pageMain.classList.toggle("page-doc-surface", fragment.pageType === "doc");
+      pageMain.classList.toggle("page-doc-surface", isDocumentPage(fragment));
       pageMain.classList.toggle("page-utility", fragment.pageType === "utility");
       pageMain.classList.toggle("page-home", fragment.pageType === "home");
       // Non-previewable external files render as a standalone centered card,
@@ -293,7 +298,7 @@
       var reducedMotionSwap = document.documentElement.classList.contains("a11y-reduce-motion") ||
         (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       contentTarget.classList.remove("animate-in");
-      if (fragment.pageType === "doc" && !reducedMotionSwap) {
+      if (isDocumentPage(fragment) && !reducedMotionSwap) {
         void contentTarget.offsetWidth; // force reflow
         contentTarget.classList.add("animate-in");
       }

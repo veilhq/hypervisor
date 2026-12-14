@@ -5,61 +5,67 @@
    the viz-* primitives, and HvViz from the shared bundle. Only local
    structure lives here; all color/spacing/radius come from tokens. */
 
-.range-charts { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--space-4); align-items: start; }
+/* Connected view: status row over a two-column card grid at the settings width. */
+.range-connected {
+  width: calc(100% - var(--space-5) * 2);
+  max-width: var(--settings-width);
+  box-sizing: border-box;
+  margin: 0 auto;
+}
 .range-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--space-4); align-items: stretch; }
-@media (max-width: 640px) { .range-charts { grid-template-columns: 1fr; } .range-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .range-grid { grid-template-columns: 1fr; } }
 .range-header {
-  grid-column: 1 / -1;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: var(--space-2) 0;
+  display: flex; align-items: center; justify-content: flex-end;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
   border-bottom: var(--border-hair) solid var(--border);
 }
-.range-header h1 { display: flex; align-items: center; gap: var(--space-2); }
-.range-header h1 i, .range-header h1 svg { width: var(--icon-lg); height: var(--icon-lg); color: var(--text-muted); }
 .range-status { font-size: var(--fs-mono); color: var(--text-dim); display: flex; align-items: center; gap: var(--space-2); }
-.range-full { grid-column: 1 / -1; }
 
-/* KPI tiles + cards compose the shared .kpi-tile / .kpi-grid / .dashboard-card
-   primitives (hyperkit/css/cards.css) - the .range-dash grid keeps only its
-   local 2-col override; the tile/card surfaces come from the primitives. */
-
-/* Token-entry (default/unauthenticated) state */
-.range-auth { max-width: 520px; margin: var(--space-6) auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.range-auth h2 { font-size: var(--fs-mono); color: var(--text-bright); }
-.range-auth p { font-size: var(--fs-mono); color: var(--text-muted); line-height: var(--lh-body); }
-/* range-auth textarea + select normalized to shared .form-textarea / .form-select (see markup). */
-.range-auth-row { display: flex; align-items: center; gap: var(--space-3); }
+/* Token entry: a shared settings panel; the textarea fills its stacked row. */
+.range-auth .form-textarea { width: 100%; box-sizing: border-box; }
+.range-auth-actions { grid-template-columns: 1fr auto; }
 .range-auth-notice { font-size: var(--fs-mono); color: var(--warning); }
-.range-hint { font-size: var(--fs-mono); color: var(--text-dim); }
-.range-hint code { color: var(--text-muted); }
+.range-auth code { color: var(--text); }
 </style>
 
 <!-- Token entry (default state) -->
-<div class="range-auth" id="range-auth">
-  <h2>Portal Dashboard - Connect</h2>
-  <p>This dashboard reads live range data from the portal's staff-authenticated
-     analytics endpoint. Paste your portal <code>access_token</code> to connect.</p>
-  <div class="range-auth-row">
-    <label class="range-hint" for="range-env">Environment</label>
-    <select id="range-env" class="form-select">
-      <option value="dev">dev</option>
-      <option value="qa">qa</option>
-      <option value="prod">prod</option>
-    </select>
+<section class="settings-panel range-auth" id="range-auth">
+  <header class="settings-panel-head">
+    <h2 class="settings-subhead">Connect</h2>
+    <p class="settings-row-desc">Reads live range data from the portal's staff-authenticated
+       analytics endpoint. Paste your portal <code>access_token</code> to connect.</p>
+  </header>
+  <div class="settings-list">
+    <div class="settings-row">
+      <div class="settings-row-text">
+        <label class="settings-row-name" for="range-env">Environment</label>
+        <p class="settings-row-desc">The portal the token was issued by.</p>
+      </div>
+      <select id="range-env" class="form-select settings-select">
+        <option value="dev">dev</option>
+        <option value="qa">qa</option>
+        <option value="prod">prod</option>
+      </select>
+    </div>
+    <div class="settings-row settings-row-stack">
+      <div class="settings-row-text">
+        <label class="settings-row-name" for="range-token">Access token</label>
+        <p class="settings-row-desc">Find it in your browser while logged into the portal:
+           F12 &rarr; Application &rarr; Cookies &rarr; <code>access_token</code>.</p>
+      </div>
+      <textarea id="range-token" class="form-textarea" placeholder="paste access_token here" spellcheck="false"></textarea>
+    </div>
+    <div class="settings-row range-auth-actions">
+      <span class="range-auth-notice" id="range-notice"></span>
+      <button class="action-button" id="range-connect" type="button">Connect</button>
+    </div>
   </div>
-  <textarea id="range-token" class="form-textarea" placeholder="paste access_token here" spellcheck="false"></textarea>
-  <p class="range-hint">Find it in your browser while logged into the portal:
-     F12 &rarr; Application &rarr; Cookies &rarr; <code>access_token</code>.</p>
-  <div class="range-auth-row">
-    <button class="action-button" id="range-connect">Connect</button>
-    <span class="range-auth-notice" id="range-notice"></span>
-  </div>
-</div>
+</section>
 
 <!-- Connected state -->
-<div id="range-connected" style="display:none;">
+<div class="range-connected" id="range-connected" style="display:none;">
   <div class="range-header">
-    <h1 class="utility-title"><i data-lucide="layout-dashboard"></i> Portal Dashboard</h1>
     <div class="range-status">
       <span id="range-updated">&mdash;</span>
       <button class="action-button" id="range-disconnect">Disconnect</button>

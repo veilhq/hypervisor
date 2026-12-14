@@ -1,30 +1,13 @@
 /* ===== Palette Generator ===== */
 
 
-/* ---- Section headers ---- */
-/* .pg-section-header composes .flex-center; local keeps the bottom margin. */
-.pg-section-header {
-  margin-bottom: var(--space-3);
-}
-.pg-section-header-spaced {
-  margin-top: var(--space-6);
-}
-.pg-section-label {
-  font-size: var(--fs-mono);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-  padding-bottom: var(--space-1);
-  border-bottom: var(--border-hair) solid var(--border);
-  flex: 1;
-}
+/* Panels, heads and rows come from the shared settings vocabulary. */
 
 /* ---- Preset card grid ---- */
 .pg-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-6) * 9), 1fr));
   gap: var(--space-3);
-  margin-bottom: var(--space-5);
 }
 .pg-grid-separator {
   grid-column: 1 / -1;
@@ -47,7 +30,7 @@
 /* Gradient hero - the palette rendered as a smooth blend, the tile's focal
    point. Tall band across the card top; a subtle sheen adds depth. */
 .pg-card-hero {
-  height: 120px;
+  height: calc(var(--space-6) * 4);
   width: 100%;
   position: relative;
 }
@@ -55,7 +38,7 @@
 /* Swatch strip - thin row of discrete colors under the hero, click to copy. */
 .pg-card-bar {
   display: flex;
-  height: 20px;
+  height: var(--space-5);
 }
 .pg-card-swatch {
   flex: 1;
@@ -118,31 +101,16 @@
 @media (max-width: 800px) {
   .pg-create { grid-template-columns: 1fr; }
 }
+.pg-create-controls { min-width: 0; }
 
-.pg-create-controls {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.pg-control-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.pg-label {
-  font-size: var(--fs-mono);
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-}
-/* .pg-base-row composes .flex-center; local tightens the gap. */
+/* .pg-base-row composes .flex-center; local tightens the gap and wraps. */
 .pg-base-row {
   gap: var(--space-3);
+  flex-wrap: wrap;
 }
 .pg-color-input {
-  width: 36px;
-  height: 28px;
+  width: calc(var(--space-6) + var(--space-1));
+  height: var(--space-6);
   padding: 0;
   border: var(--border-hair) solid var(--border-strong);
   border-radius: var(--radius);
@@ -155,16 +123,18 @@
   font-size: var(--fs-mono);
   color: var(--identifier);
   font-family: var(--font);
-  min-width: 4.5rem;
+  min-width: calc(var(--space-6) * 2);
 }
-/* .pg-select normalized to the shared .form-select primitive (see markup). */
-/* .pg-shuffle-btn composes .action-button; local keeps the fixed icon-square
-   size (padding reset to 0 so the button stays 32x28). */
+/* .pg-select composes .form-select; local lets it fill the remaining row. */
+.pg-select { flex: 1; width: auto; min-width: 0; }
+/* .pg-shuffle-btn composes .action-button; local keeps the fixed icon square. */
 .pg-shuffle-btn {
-  width: 32px;
-  height: 28px;
+  width: var(--space-6);
+  height: var(--space-6);
   padding: 0;
 }
+.pg-shuffle-btn [data-lucide],
+.pg-shuffle-btn svg { width: var(--icon-md); height: var(--icon-md); }
 
 /* ---- Swatch editor slots ---- */
 .pg-swatches-edit {
@@ -186,7 +156,7 @@
 }
 .pg-swatch-input {
   width: 100%;
-  height: 32px;
+  height: var(--space-6);
   padding: 0;
   border: var(--border-hair) solid var(--border-strong);
   border-radius: var(--radius);
@@ -202,41 +172,26 @@
 }
 
 /* ---- Semantics toggle ---- */
-.pg-semantics-toggle {
-  margin-top: var(--space-1);
-}
-.pg-semantics-toggle label {
-  font-size: var(--fs-mono);
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  cursor: pointer;
-}
-/* checkbox accent normalized to the shared .form-check primitive (see markup). */
+/* The toggle row composes .settings-row; the whole label toggles the checkbox. */
+.pg-semantics-toggle { cursor: pointer; }
 .pg-semantics-edit {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-2);
+  padding-bottom: var(--space-3);
 }
 
-/* ---- Live preview panel ---- */
-/* .pg-preview composes .content-card for its surface; the hover-lift is
-   suppressed since this is a static preview panel, not an interactive card. */
+/* ---- Live preview ---- */
+/* A hairline-framed sample area on the page background, beside the controls. */
 .pg-preview {
+  background: var(--bg);
+  border: var(--border-hair) solid var(--border);
+  border-radius: var(--radius);
 }
-.pg-preview:hover {
-  transform: none;
-  box-shadow: none;
-  border-color: var(--border);
-  background: var(--bg-card);
-}
+/* .pg-preview-header composes .settings-row-name; local adds the padded rule. */
 .pg-preview-header {
+  display: block;
   padding: var(--space-2) var(--space-3);
-  font-size: var(--fs-mono);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
   border-bottom: var(--border-hair) solid var(--border);
 }
 .pg-preview-body {
@@ -244,7 +199,7 @@
 }
 .pg-preview-bar {
   display: flex;
-  height: 32px;
+  height: var(--space-6);
   margin-bottom: var(--space-3);
 }
 .pg-preview-bar span {
@@ -285,7 +240,7 @@
 }
 /* Gradient band - the palette as a smooth blend, matching the preset cards. */
 .pg-pv-gradient {
-  height: 40px;
+  height: calc(var(--space-6) + var(--space-2));
   border-radius: var(--radius);
   margin-bottom: var(--space-3);
 }
@@ -342,15 +297,14 @@
 }
 
 /* ---- Save row ---- */
-/* .pg-save-row composes .flex-center; local adds top margin + wrap. */
-.pg-save-row {
-  margin-top: var(--space-5);
-  flex-wrap: wrap;
-}
+/* .pg-save-row composes .flex-center; local wraps the inputs and buttons. */
+.pg-save-row { flex-wrap: wrap; }
 /* .pg-name-input / .pg-desc-input compose .form-input; local keeps their fixed
    / flexible widths (the primitive is width:100%). */
-.pg-name-input { width: 160px; }
-.pg-desc-input { flex: 1; min-width: 180px; }
+.pg-name-input { width: calc(var(--space-6) * 5); }
+.pg-desc-input { flex: 1; min-width: calc(var(--space-6) * 6); }
+.pg-save-btn [data-lucide], .pg-save-btn svg,
+.pg-apply-btn [data-lucide], .pg-apply-btn svg { width: var(--icon-sm); height: var(--icon-sm); }
 /* .pg-save-btn / .pg-apply-btn compose .action-button; local keeps the compact
    padding + caption size and the per-button accent / cool color scheme. */
 .pg-save-btn,
@@ -380,10 +334,9 @@
 .pg-toast {
   font-size: var(--fs-mono);
   color: var(--success);
-  margin-top: var(--space-2);
   opacity: 0;
   transition: opacity var(--motion-base) var(--ease);
-  height: 1.2em;
+  min-height: var(--space-4);
 }
 .pg-toast-show {
   opacity: 1;

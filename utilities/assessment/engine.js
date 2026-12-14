@@ -46,7 +46,7 @@
     document.body.appendChild(script);
   }
 
-  // Load multiple scripts in sequence (order matters: manifest → questions → guide)
+  // Load multiple scripts in sequence (order matters: manifest -> questions -> guide)
   function loadScriptsInOrder(srcs, done) {
     var i = 0;
     function next(err) {
@@ -206,7 +206,7 @@
 
     // Weighted checkbox visibility
     if (weightedSetting) {
-      var settingRow = weightedSetting.closest(".quiz-setting");
+      var settingRow = weightedSetting.closest(".settings-row");
       if (settingRow) settingRow.style.display = HAS_WEIGHTS ? "" : "none";
       if (HAS_WEIGHTS) weightedSetting.checked = true;
     }
@@ -553,16 +553,27 @@
   var panelQuiz = document.getElementById("panel-quiz");
   var panelGuide = document.getElementById("panel-guide");
 
-  tabs.forEach(function(tab) {
-    tab.addEventListener("click", function() {
-      var target = this.getAttribute("data-tab");
-      tabs.forEach(function(t) { t.classList.remove("active"); });
-      this.classList.add("active");
-      if (panelQuiz) panelQuiz.style.display = target === "quiz" ? "" : "none";
-      if (panelGuide) panelGuide.style.display = target === "guide" ? "" : "none";
-      if (target === "guide") renderGuide();
+  function selectTab(tab) {
+    var target = tab.getAttribute("data-tab");
+    tabs.forEach(function(t) {
+      var on = t === tab;
+      t.classList.toggle("nav-tab-active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
     });
+    if (panelQuiz) panelQuiz.hidden = target !== "quiz";
+    if (panelGuide) panelGuide.hidden = target !== "guide";
+    if (target === "guide") renderGuide();
+  }
+
+  tabs.forEach(function(tab) {
+    tab.addEventListener("click", function() { selectTab(this); });
   });
+  // Arrow-key navigation and roving tabindex for the tab strip.
+  var tabStrip = document.querySelector(".quiz-tabs");
+  if (window.HvTabs && tabStrip) {
+    window.HvTabs.register({ tablist: tabStrip, tabSelector: ".quiz-tab", onSelect: selectTab });
+  }
 
   // ===== Study Guide =====
   var guideNav = document.getElementById("guide-nav");
@@ -607,7 +618,7 @@
                  '</div>';
         }).join("");
 
-        return '<div class="guide-domain" data-guide-domain="' + d.domain + '">' +
+        return '<div class="guide-domain settings-panel" data-guide-domain="' + d.domain + '">' +
                '<div class="guide-domain-header">' +
                '<span class="guide-domain-title">' + escHtml(d.title) + '</span>' +
                '<span class="guide-domain-weight">' + escHtml(d.weight) + '</span>' +
@@ -617,7 +628,7 @@
       }).join("");
     }
 
-    if (window.lucide) lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    if (window.lucide) lucide.createIcons({ attrs: { "stroke-width": 2 } });
   }
 
   // ===== Dataset switch handler =====
