@@ -1,128 +1,106 @@
 <p class="utility-intro">Choose a screensaver mode. Press <kbd class="ss-kbd">s</kbd> anywhere to launch, or wait for the idle timer.</p>
 
 <div class="utility-body">
-  <div class="ss-top">
-    <div class="ss-stage">
-      <div class="ss-card-media ss-stage-media">
-        <span class="ss-card-frame"><canvas class="ss-card-preview" id="ss-stage-preview"></canvas></span>
-      </div>
-      <div class="ss-stage-foot">
-        <div class="ss-stage-info">
-          <div class="ss-card-header" id="ss-stage-head"></div>
-          <div class="ss-card-desc" id="ss-stage-desc"></div>
-        </div>
-        <button class="ss-launch action-button action-button-primary" id="ss-launch"><i data-lucide="play" class="ss-launch-icon"></i> Launch Now</button>
-      </div>
+  <section class="ss-bar" aria-label="General settings">
+    <label class="ss-field">
+      <span class="ss-field-name">Idle timeout</span>
+      <select id="ss-idle" class="form-select">
+        <option value="0">Disabled</option>
+        <option value="60000">1 minute</option>
+        <option value="120000">2 minutes</option>
+        <option value="300000">5 minutes</option>
+        <option value="600000">10 minutes</option>
+        <option value="900000">15 minutes</option>
+        <option value="1800000">30 minutes</option>
+      </select>
+    </label>
+    <label class="ss-field">
+      <span class="ss-field-name">Clock face</span>
+      <select id="ss-clock-face" class="form-select"></select>
+    </label>
+    <div class="ss-field">
+      <span class="ss-field-name" id="ss-palette-label">Use full palette</span>
+      <button class="switch" id="ss-palette-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="ss-palette-label"><span class="switch-goo"></span></button>
     </div>
+  </section>
 
-    <div class="ss-settings">
-      <section class="ss-col" aria-labelledby="ss-group-general">
-        <header class="settings-panel-head">
-          <h2 class="settings-subhead" id="ss-group-general">General</h2>
-        </header>
-        <div class="settings-list">
-          <div class="settings-row ss-setting-row">
-            <label class="settings-row-name" for="ss-idle">Idle timeout</label>
-            <select id="ss-idle" class="form-select">
-              <option value="0">Disabled</option>
-              <option value="60000">1 minute</option>
-              <option value="120000">2 minutes</option>
-              <option value="300000">5 minutes</option>
-              <option value="600000">10 minutes</option>
-              <option value="900000">15 minutes</option>
-              <option value="1800000">30 minutes</option>
-            </select>
-          </div>
-          <div class="settings-row ss-setting-row">
-            <label class="settings-row-name" for="ss-clock-face">Clock face</label>
-            <select id="ss-clock-face" class="form-select"></select>
-          </div>
-          <div class="settings-row ss-setting-row">
-            <label class="settings-row-name" for="ss-palette-toggle">Use full palette</label>
-            <input type="checkbox" id="ss-palette-toggle" class="form-check">
-          </div>
-        </div>
-      </section>
-      <section class="ss-col" aria-labelledby="ss-group-grid">
-        <header class="settings-panel-head">
-          <h2 class="settings-subhead" id="ss-group-grid">Grid</h2>
-        </header>
-        <div class="settings-list">
-          <div class="settings-row ss-setting-row">
-            <label class="settings-row-name" for="ss-grid-mouse-toggle">Mouse interaction</label>
-            <input type="checkbox" id="ss-grid-mouse-toggle" class="form-check" checked>
-          </div>
-        </div>
-      </section>
-      <section class="ss-col" aria-labelledby="ss-group-dither">
-        <header class="settings-panel-head">
-          <h2 class="settings-subhead" id="ss-group-dither">GL + Glyph Dither</h2>
-        </header>
-        <div class="settings-list">
-          <div class="settings-row ss-setting-row">
-            <label class="settings-row-name" for="ss-dither-pattern">Pattern</label>
-            <select id="ss-dither-pattern" class="form-select">
-              <option value="trig">Trig Waves</option>
-              <option value="interference">Interference</option>
-              <option value="plasma">Plasma</option>
-              <option value="swirl">Swirl</option>
-              <option value="lissajous">Lissajous</option>
-              <option value="tunnel">Tunnel</option>
-              <option value="kaleidoscope">Kaleidoscope</option>
-              <option value="inkfold">Ink Fold</option>
-              <option value="inkfold3">Ink Fold III</option>
-              <option value="seamfold">Seam Fold</option>
-              <option value="iris">Iris</option>
-              <option value="fracture">Fracture</option>
-              <option value="phasefold">Phase Fold</option>
-              <option value="logzoom">Log Zoom</option>
-              <option value="inkseam">Ink Seam</option>
-              <option value="superform">Superform</option>
-              <option value="chladni">Chladni</option>
-              <option value="chladniknots">Chladni Knots</option>
-              <option value="spiderweb">Spiderweb</option>
-              <option value="moirerose">Moire Rose</option>
-              <option value="wavecolumns">Wave Columns</option>
-              <option value="wavecolumnspacked">Wave Columns Packed</option>
-              <option value="worley">Worley Cells</option>
-              <option value="worleyseams">Worley Seams</option>
-              <option value="worleytiles">Worley Tiles</option>
-              <option value="lavalamp">Lava Lamp</option>
-              <option value="ridged">Ridged</option>
-              <option value="ridgedpulse">Ridged Pulse</option>
-              <option value="billow">Billow</option>
-              <option value="flow">Flow Noise</option>
-            </select>
-          </div>
-        </div>
-      </section>
-      <section class="ss-col" aria-labelledby="ss-group-chase">
-        <header class="settings-panel-head">
-          <h2 class="settings-subhead" id="ss-group-chase">Glyph Chase</h2>
-        </header>
-        <div class="settings-list">
-          <div class="settings-row ss-setting-row">
-            <span class="settings-row-name ss-setting-label" id="ss-chase-hue-label">Color</span>
-            <div class="segmented" id="ss-chase-hue" style="--segment-count:3;--segment-index:1" role="group" aria-labelledby="ss-chase-hue-label">
-              <button class="segmented-option" type="button" data-hue="red" aria-pressed="false">Red</button>
-              <button class="segmented-option" type="button" data-hue="morph" aria-pressed="true">Morph</button>
-              <button class="segmented-option" type="button" data-hue="blue" aria-pressed="false">Blue</button>
+  <div class="ss-stage">
+    <div class="ss-card-media ss-stage-media">
+      <span class="ss-card-frame"><canvas class="ss-card-preview" id="ss-stage-preview"></canvas></span>
+    </div>
+    <div class="ss-stage-foot">
+      <div class="ss-stage-info">
+        <div class="ss-card-header" id="ss-stage-head"></div>
+        <div class="ss-card-desc" id="ss-stage-desc"></div>
+        <div class="ss-mode-settings" id="ss-mode-settings" aria-label="Mode settings">
+          <div class="ss-mode-group" data-modes="grid" hidden>
+            <div class="ss-field">
+              <span class="ss-field-name" id="ss-grid-mouse-label">Mouse interaction</span>
+              <button class="switch" id="ss-grid-mouse-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="ss-grid-mouse-label"><span class="switch-goo"></span></button>
             </div>
           </div>
-          <div class="settings-row ss-setting-row">
-            <span class="settings-row-name ss-setting-label" id="ss-chase-base-label">Base</span>
-            <div class="segmented" id="ss-chase-base" style="--segment-count:3;--segment-index:0" role="group" aria-labelledby="ss-chase-base-label">
-              <button class="segmented-option" type="button" data-base="color" aria-pressed="true">Color</button>
-              <button class="segmented-option" type="button" data-base="black" aria-pressed="false">Black</button>
-              <button class="segmented-option" type="button" data-base="grey" aria-pressed="false">Grey</button>
+          <div class="ss-mode-group" data-modes="gl-dither glyph-dither" hidden>
+            <label class="ss-field">
+              <span class="ss-field-name">Pattern</span>
+              <select id="ss-dither-pattern" class="form-select">
+                <option value="trig">Trig Waves</option>
+                <option value="interference">Interference</option>
+                <option value="plasma">Plasma</option>
+                <option value="swirl">Swirl</option>
+                <option value="lissajous">Lissajous</option>
+                <option value="tunnel">Tunnel</option>
+                <option value="kaleidoscope">Kaleidoscope</option>
+                <option value="inkfold">Ink Fold</option>
+                <option value="inkfold3">Ink Fold III</option>
+                <option value="seamfold">Seam Fold</option>
+                <option value="iris">Iris</option>
+                <option value="fracture">Fracture</option>
+                <option value="phasefold">Phase Fold</option>
+                <option value="logzoom">Log Zoom</option>
+                <option value="inkseam">Ink Seam</option>
+                <option value="superform">Superform</option>
+                <option value="chladni">Chladni</option>
+                <option value="chladniknots">Chladni Knots</option>
+                <option value="spiderweb">Spiderweb</option>
+                <option value="moirerose">Moire Rose</option>
+                <option value="wavecolumns">Wave Columns</option>
+                <option value="wavecolumnspacked">Wave Columns Packed</option>
+                <option value="worley">Worley Cells</option>
+                <option value="worleyseams">Worley Seams</option>
+                <option value="worleytiles">Worley Tiles</option>
+                <option value="lavalamp">Lava Lamp</option>
+                <option value="ridged">Ridged</option>
+                <option value="ridgedpulse">Ridged Pulse</option>
+                <option value="billow">Billow</option>
+                <option value="flow">Flow Noise</option>
+              </select>
+            </label>
+          </div>
+          <div class="ss-mode-group" data-modes="glyph-chase" hidden>
+            <div class="ss-field">
+              <span class="ss-field-name" id="ss-chase-hue-label">Color</span>
+              <div class="segmented" id="ss-chase-hue" style="--segment-count:3;--segment-index:1" role="group" aria-labelledby="ss-chase-hue-label">
+                <button class="segmented-option" type="button" data-hue="red" aria-pressed="false">Red</button>
+                <button class="segmented-option" type="button" data-hue="morph" aria-pressed="true">Morph</button>
+                <button class="segmented-option" type="button" data-hue="blue" aria-pressed="false">Blue</button>
+              </div>
+            </div>
+            <div class="ss-field">
+              <span class="ss-field-name" id="ss-chase-base-label">Base</span>
+              <div class="segmented" id="ss-chase-base" style="--segment-count:3;--segment-index:0" role="group" aria-labelledby="ss-chase-base-label">
+                <button class="segmented-option" type="button" data-base="color" aria-pressed="true">Color</button>
+                <button class="segmented-option" type="button" data-base="black" aria-pressed="false">Black</button>
+                <button class="segmented-option" type="button" data-base="grey" aria-pressed="false">Grey</button>
+              </div>
+            </div>
+            <div class="ss-field">
+              <span class="ss-field-name" id="ss-chase-mirror-label">Mirror</span>
+              <button class="switch" id="ss-chase-mirror" type="button" role="switch" aria-checked="false" aria-labelledby="ss-chase-mirror-label"><span class="switch-goo"></span></button>
             </div>
           </div>
-          <div class="settings-row ss-setting-row">
-            <label class="settings-row-name" for="ss-chase-mirror">Mirror</label>
-            <input type="checkbox" id="ss-chase-mirror" class="form-check">
-          </div>
         </div>
-      </section>
+      </div>
+      <button class="ss-launch action-button action-button-primary" id="ss-launch"><i data-lucide="play" class="ss-launch-icon"></i> Launch Now</button>
     </div>
   </div>
 
@@ -188,6 +166,14 @@
         '<i data-lucide="' + mode.icon + '" class="ss-card-icon"></i>' +
         '<span class="ss-card-name">' + mode.name + '</span>';
       document.getElementById("ss-stage-desc").textContent = mode.desc;
+      // Show only the settings group(s) whose data-modes lists the selected mode.
+      var any = false;
+      document.querySelectorAll(".ss-mode-group").forEach(function (group) {
+        var on = group.getAttribute("data-modes").split(" ").indexOf(mode.key) !== -1;
+        group.hidden = !on;
+        any = any || on;
+      });
+      document.getElementById("ss-mode-settings").hidden = !any;
     }
 
     function refresh() {
@@ -278,22 +264,26 @@
       if (api.setClockFace) api.setClockFace(this.value);
     });
 
-    // Palette toggle
-    paletteToggle.checked = api.getUsePalette();
-    paletteToggle.addEventListener("change", function () {
-      api.setUsePalette(this.checked);
-      // Rebuild previews to reflect palette change
-      refresh();
-    });
+    // A .switch button: shows get()'s state, flips through set() on click.
+    function bindSwitch(btn, get, set, after) {
+      function show(on) { btn.setAttribute("aria-checked", on ? "true" : "false"); }
+      show(get());
+      btn.addEventListener("click", function () {
+        var on = btn.getAttribute("aria-checked") !== "true";
+        set(on);
+        show(on);
+        if (after) after();
+      });
+    }
+
+    // Palette toggle; previews rebuild to reflect the palette.
+    bindSwitch(paletteToggle, api.getUsePalette, api.setUsePalette, refresh);
 
     // Grid mouse toggle
     var gridMouseToggle = document.getElementById("ss-grid-mouse-toggle");
     function initGridMouse() {
       if (window.__gridMouse) {
-        gridMouseToggle.checked = window.__gridMouse.get();
-        gridMouseToggle.addEventListener("change", function () {
-          window.__gridMouse.set(this.checked);
-        });
+        bindSwitch(gridMouseToggle, window.__gridMouse.get, window.__gridMouse.set);
       } else {
         setTimeout(initGridMouse, 100);
       }
@@ -329,12 +319,10 @@
     }
     bindSegmented("ss-chase-hue", "data-hue", api.getChaseHue, api.setChaseHue, "morph");
     bindSegmented("ss-chase-base", "data-base", api.getChaseBase, api.setChaseBase, "color");
-    var chaseMirrorToggle = document.getElementById("ss-chase-mirror");
-    chaseMirrorToggle.checked = api.getChaseMirror ? api.getChaseMirror() : false;
-    chaseMirrorToggle.addEventListener("change", function () {
-      if (api.setChaseMirror) api.setChaseMirror(this.checked);
-      refresh();
-    });
+    bindSwitch(document.getElementById("ss-chase-mirror"),
+      function () { return api.getChaseMirror ? api.getChaseMirror() : false; },
+      function (on) { if (api.setChaseMirror) api.setChaseMirror(on); },
+      refresh);
 
     // Launch button
     launchBtn.addEventListener("click", function () {
