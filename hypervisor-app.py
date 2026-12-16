@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Hypervisor Desktop Application - PyWebView wrapper for the Hypervisor static site.
 
@@ -1883,6 +1883,11 @@ class HypervisorAPI:
         """Fetch core sprint data (delegated to ado_bridge)."""
         from ado_bridge import refresh_ado_sprint
         return refresh_ado_sprint()
+
+    def refresh_roadmap_progress(self):
+        """Fetch Roadmap page ADO progress (delegated to ado_bridge)."""
+        from ado_bridge import refresh_roadmap_progress
+        return refresh_roadmap_progress()
 
     def refresh_ado_source(self):
         """Fetch source control data (delegated to ado_bridge)."""

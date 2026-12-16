@@ -210,6 +210,16 @@ def _inject_skills_data(html_content: str) -> str:
     return html_content.replace("__SKILLS_DATA__", json.dumps(data, ensure_ascii=False))
 
 
+def _inject_roadmap_data(html_content: str) -> str:
+    """Replace __ROADMAP_DATA__ with the roadmap lanes, milestones, and gates JSON."""
+    from .roadmap_data import build_roadmap_data
+
+    data = build_roadmap_data(HYPERSPACE_ROOT)
+    # Escape "</" so doc text cannot close the page's script element.
+    payload = json.dumps(data, ensure_ascii=True).replace("</", "<\\/")
+    return html_content.replace("__ROADMAP_DATA__", payload)
+
+
 def _wrap_utility_scaffold(body_html, name, icon, description=""):
     """Wrap a utility page's body in the shared settings-page layout.
 
@@ -290,6 +300,10 @@ def build_utility_pages(build_id):
         # Data injection: if the page contains __SKILLS_DATA__, read the skill set
         if "__SKILLS_DATA__" in util_content:
             util_content = _inject_skills_data(util_content)
+
+        # Data injection: if the page contains __ROADMAP_DATA__, parse the roadmap sources
+        if "__ROADMAP_DATA__" in util_content:
+            util_content = _inject_roadmap_data(util_content)
 
         # Optional per-file nav metadata: <!-- nav-meta: {"name": "...", "icon": "...", "order": N} -->
         nav_meta = {}

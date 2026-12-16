@@ -137,6 +137,7 @@
   border: var(--border-hair) solid var(--border-strong);
   border-top: 0;
 }
+.sg-card-span { column-span: all; }
 .sg-poster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-3); }
 .sg-poster-fill { background: linear-gradient(160deg, var(--bg-raised), var(--bg)); }
 .sg-chip-identifier { color: var(--identifier); border-color: var(--identifier); }
@@ -1595,6 +1596,15 @@
     </div>
   </div>
 
+  <div class="sg-card sg-card-span" data-cat="content">
+    <div class="sg-card-head"><span class="sg-card-title">Timeline</span><span class="sg-card-note">HvViz.timeline / --ramp-0..3</span></div>
+    <div class="sg-card-body">
+      <span class="sg-spec-label">phase spans, fiscal quarters, current band, today rule, milestone glyphs, baseline slip (static sample)</span>
+      <div id="sg-timeline"></div>
+      <div id="sg-timeline-legend"></div>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -1677,6 +1687,57 @@ document.querySelectorAll('.sg-switch').forEach(function(item) {
     HvViz.cellBar('sg-cellbar-ramp-full', { value: 100, max: 100, cells: 20, ramp: true });
     HvViz.segmentDisplay('sg-seg', { value: '12:34:56' });
     HvViz.flip('sg-flip', { value: '12:34' });
+    if (HvViz.timeline) {
+      var phaseKinds = ['plan', 'development', 'testing', 'maintain'];
+      HvViz.timeline('sg-timeline', {
+        domain: { start: '2026-10-01', end: '2027-09-30' },
+        today: '2026-12-16',
+        phaseKinds: phaseKinds,
+        bands: [
+          { start: '2026-11-23', end: '2026-12-04', label: 'Sprint 23', current: false },
+          { start: '2026-12-07', end: '2026-12-18', label: 'Sprint 24', current: true },
+          { start: '2026-12-21', end: '2027-01-01', label: 'Sprint 25', current: false }
+        ],
+        lanes: [
+          { id: 'alpha', label: 'Single sign-on', sub: '40% done', meta: '12/30 pts', progress: 0.4,
+            spans: [
+              { start: '2026-10-01', end: '2026-11-30', kind: 'plan' },
+              { start: '2026-12-01', end: '2027-03-31', kind: 'development' },
+              { start: '2027-04-01', end: '2027-05-31', kind: 'testing' },
+              { start: '2027-06-01', end: '2027-09-30', kind: 'maintain' }
+            ],
+            markers: [
+              { id: 'a1', date: '2026-12-31', baseline: '2027-01-15', icon: 'building-2', tone: 'warn',
+                tooltip: 'Educator sign-in\nTarget Dec 2026 (plan Jan 15, 2027)\nInternal, billable\nAt risk' },
+              { id: 'a2', date: '2027-05-31', icon: 'globe', tone: '',
+                tooltip: 'Student sign-in\nTarget May 2027\nExternal\nOn track' }
+            ] },
+          { id: 'beta', label: 'Vouchers', sub: '100% done', meta: '8/8 pts', progress: 1,
+            spans: [
+              { start: '2026-10-01', end: '2026-10-31', kind: 'plan' },
+              { start: '2026-11-01', end: '2027-01-31', kind: 'development' },
+              { start: '2027-02-01', end: '2027-02-28', kind: 'testing' },
+              { start: '2027-03-01', end: '2027-09-30', kind: 'maintain' }
+            ],
+            markers: [
+              { id: 'b1', date: '2026-11-30', icon: 'circle-check', tone: 'ok',
+                tooltip: 'Voucher ordering\nTarget Nov 2026\nBoth\nDone' }
+            ] },
+          { id: 'gamma', label: 'Reporting', meta: '',
+            spans: [
+              { start: '2027-01-01', end: '2027-03-31', kind: 'plan' },
+              { start: '2027-04-01', end: '2027-08-31', kind: 'development' }
+            ],
+            markers: [
+              { id: 'c1', date: '2027-03-31', icon: 'building-2', tone: 'muted',
+                tooltip: 'Reporting scope\nTarget Mar 2027\nInternal\nNot started' }
+            ] }
+        ]
+      });
+      HvViz.legend('sg-timeline-legend', phaseKinds.map(function (kind) {
+        return { label: kind, color: HvViz.timelinePhaseColor(phaseKinds, kind) };
+      }));
+    }
   }
 })();
 </script>

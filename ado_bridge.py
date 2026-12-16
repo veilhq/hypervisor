@@ -1,4 +1,4 @@
-﻿"""
+"""
 ADO Bridge - Azure DevOps data fetching for the Hypervisor desktop app.
 
 Extracted from hypervisor-app.py. All methods are standalone functions that
@@ -129,6 +129,122 @@ def refresh_ado_sprint():
         )
 
     except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+ADO_BATCH_SIZE = 200
+ROADMAP_CHILD_CAP = 1000
+ROADMAP_FIELDS = [
+    "System.Id", "System.Title", "System.State", "System.WorkItemType",
+    "System.IterationPath", "System.Parent", "Microsoft.VSTS.Scheduling.StoryPoints",
+]
+
+
+def refresh_roadmap_progress():
+    """Fetch ADO progress for the Roadmap page: Feature children plus plan stories.
+
+    Returns:
+        dict with per-lane and per-milestone rollups, or {"ok": False, "error"}.
+    """
+    from datetime import datetime
+
+    try:
+        sys.path.insert(0, str(TOOLS_DIR))
+        from ado_collector import load_config, ADOClient
+        sys.path.remove(str(TOOLS_DIR)) if str(TOOLS_DIR) in sys.path else None
+        from roadmap_progress import rollup
+        from site_utils.roadmap_data import build_roadmap_data
+    except ImportError as e:
+        logger.error("Roadmap progress import failed: %s", e)
+        return {"ok": False, "error": f"Failed to import roadmap modules: {e}"}
+
+    try:
+        config = load_config()
+    except Exception as e:
+        logger.error("Roadmap progress config load failed: %s", e)
+        return {"ok": False, "error": str(e)}
+
+    try:
+        roadmap = build_roadmap_data(Path(__file__).parent.parent)
+        errors = []
+        client = ADOClient(config["org"], pat=config.get("pat"), use_entra=config.get("use_entra", False))
+        project = config["project"]
+        edit_base = f"https://dev.azure.com/{config['org']}/{project}/_workitems/edit/"
+
+        iteration = None
+        try:
+            current = client.get_current_iteration(project, config["team"])
+            if current:
+                attrs = current.get("attributes", {})
+                iteration = {
+                    "name": current.get("name", ""),
+                    "start": (attrs.get("startDate") or "")[:10],
+                    "end": (attrs.get("finishDate") or "")[:10],
+                }
+        except Exception as e:
+            logger.warning("Roadmap progress: current iteration fetch failed: %s", e)
+            errors.append(f"Current iteration unavailable: {e}")
+
+        feature_ids = sorted({
+            int(f) for lane in roadmap.get("lanes", []) for f in lane.get("features") or []
+            if str(f).isdigit()
+        })
+        ids = set()
+        if feature_ids:
+            wiql = (
+                "SELECT [System.Id] FROM WorkItems "
+                "WHERE [System.TeamProject] = @project "
+                f"AND [System.Parent] IN ({', '.join(str(f) for f in feature_ids)}) "
+                "AND [System.WorkItemType] IN ('User Story', 'Bug')"
+            )
+            child_ids = client.query_work_item_ids(project, wiql, top=ROADMAP_CHILD_CAP)
+            if len(child_ids) >= ROADMAP_CHILD_CAP:
+                logger.warning("Roadmap progress: Feature child query hit the %d item cap", ROADMAP_CHILD_CAP)
+                errors.append(f"Feature child query returned {len(child_ids)} items; results may be truncated.")
+            ids.update(int(c) for c in child_ids)
+        for story in roadmap.get("plan_stories", []):
+            if story.get("ado_id") is not None:
+                ids.add(int(story["ado_id"]))
+        for milestone in roadmap.get("milestones", []):
+            ids.update(int(s) for s in milestone.get("stories") or [])
+
+        raw = []
+        ordered = sorted(ids)
+        for i in range(0, len(ordered), ADO_BATCH_SIZE):
+            raw.extend(client.get_work_items(project, ordered[i:i + ADO_BATCH_SIZE], fields=ROADMAP_FIELDS))
+
+        items = []
+        for wi in raw:
+            fields = wi.get("fields", {})
+            iteration_path = fields.get("System.IterationPath") or ""
+            items.append({
+                "id": wi.get("id"),
+                "title": fields.get("System.Title", ""),
+                "type": fields.get("System.WorkItemType", ""),
+                "state": fields.get("System.State", ""),
+                "points": fields.get("Microsoft.VSTS.Scheduling.StoryPoints"),
+                "iteration": iteration_path.split("\\")[-1],
+                "parent": fields.get("System.Parent"),
+                "url": f"{edit_base}{wi.get('id')}",
+            })
+
+        result = rollup(roadmap, items, roadmap.get("today"))
+        logger.info(
+            "Roadmap progress: %d ADO items across %d features, %d lanes, %d milestones",
+            len(items), len(feature_ids), len(result["lanes"]), len(result["milestones"]),
+        )
+        return {
+            "ok": True,
+            "fetched": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "iteration": iteration,
+            "lanes": result["lanes"],
+            "milestones": result["milestones"],
+            "items": result["items"],
+            "errors": errors,
+        }
+
+    except Exception as e:
+        logger.error("Roadmap progress refresh failed: %s", e)
         return {"ok": False, "error": str(e)}
 
 

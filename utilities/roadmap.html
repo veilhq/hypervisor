@@ -1,0 +1,1157 @@
+<!-- nav-meta: {"name": "Roadmap", "icon": "milestone", "order": 20} -->
+<style>
+/* Roadmap utility - page-local layout only; marks come from HvViz and HyperKit primitives. */
+.rm-panel {
+  max-width: none;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+}
+.rm-panel .settings-panel-head { gap: var(--space-2); padding-bottom: 0; }
+.rm-panel .settings-subhead { font-size: var(--fs-prose-xl); }
+/* The chart sits in its own recessed well; padding lives here so the scroller clips at the well's inner edge. */
+.rm-timeline-well {
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-surface);
+  border: var(--border-hair) solid var(--border);
+  border-radius: var(--radius);
+}
+.rm-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  color: var(--text-muted);
+}
+.rm-status svg { width: var(--icon-sm); height: var(--icon-sm); flex-shrink: 0; }
+.rm-status-text { flex: 1; }
+.rm-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.rm-count {
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  color: var(--text-dim);
+}
+.rm-list { display: flex; flex-direction: column; }
+.rm-list[hidden] { display: none; }
+.rm-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-top: var(--border-hair) solid var(--border);
+  color: var(--text);
+  background: none;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  text-align: left;
+  font: inherit;
+  width: 100%;
+  cursor: pointer;
+}
+.rm-row:hover { background: var(--state-hover-bg); }
+.rm-row:hover .rm-row-title { color: var(--interactive); }
+.rm-row:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-width) * -1); }
+.rm-row-static { cursor: default; }
+.rm-row-static:hover { background: none; }
+.rm-row-static:hover .rm-row-title { color: var(--text-bright); }
+.rm-row svg { width: var(--icon-sm); height: var(--icon-sm); }
+/* Attention rows lead with one severity glyph, centered on the row's left edge. */
+.rm-attn-row { column-gap: var(--space-4); }
+.rm-attn-row > svg.rm-attn-icon { align-self: center; width: var(--icon-xl); height: var(--icon-xl); }
+.rm-row-body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.rm-row-title {
+  font-family: var(--font-body);
+  font-size: calc(var(--fs-prose-ui) * var(--font-body-scale));
+  line-height: var(--lh-ui);
+  color: var(--text-bright);
+}
+.rm-row-sub {
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-ui);
+  color: var(--text-muted);
+}
+.rm-row-side {
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-align: right;
+}
+.rm-reasons { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+.rm-reason { display: inline-flex; align-items: center; gap: var(--space-1); }
+.rm-tone-ok { color: var(--success); }
+.rm-tone-warn { color: var(--warning); }
+.rm-tone-danger { color: var(--error); }
+.rm-tone-muted { color: var(--text-dim); }
+.rm-stat svg,
+.rm-empty svg,
+.rm-reason svg { width: var(--icon-sm); height: var(--icon-sm); flex-shrink: 0; }
+.rm-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  color: var(--text-dim);
+  padding: var(--space-2) var(--space-1);
+}
+.rm-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+}
+.rm-glyph-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  color: var(--text-muted);
+}
+.rm-glyph-key span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.rm-glyph-key svg { width: var(--icon-sm); height: var(--icon-sm); }
+/* Attention and Gates share one row under the full-width timeline. */
+.rm-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--util-gap, var(--space-4));
+  align-items: start;
+}
+.rm-pair > .settings-panel { margin-top: 0; }
+@media (max-width: 900px) {
+  .rm-pair { grid-template-columns: minmax(0, 1fr); }
+}
+/* Each month keeps a minimum width; past the panel width the chart scrolls with the names pinned. */
+.rm-timeline-scroll { overflow-x: auto; padding-bottom: var(--space-2); }
+.rm-timeline-scroll .viz-timeline {
+  --viz-timeline-name-col: calc(var(--space-6) * 8);
+  --viz-timeline-meta-col: var(--space-3);
+  --viz-timeline-lane-h: calc(var(--space-6) * 1.75);
+  --viz-timeline-bar-inset: var(--space-3);
+  --rm-month-min: calc(var(--space-6) * 4);
+  min-width: calc(var(--viz-timeline-name-col) + var(--viz-timeline-meta-col) + var(--rm-months, 12) * var(--rm-month-min));
+}
+.rm-timeline-scroll .viz-timeline-body { gap: 0; }
+.rm-timeline-scroll .viz-timeline-lane + .viz-timeline-lane { border-top: var(--border-hair) solid var(--border); }
+/* Milestones: a bare icon in the gap above the bar and a hairline tick through it, so the bar stays whole. */
+.rm-timeline-scroll .viz-timeline-marker {
+  top: 0;
+  bottom: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 0;
+  background: none;
+  transform: translateX(-50%);
+}
+.rm-timeline-scroll .viz-timeline-marker:hover { background: none; }
+.rm-timeline-scroll .viz-timeline-marker::after {
+  content: '';
+  flex: 1;
+  margin-bottom: var(--viz-timeline-bar-inset);
+  border-left: var(--border-hair) solid currentColor;
+}
+.rm-timeline-scroll .viz-timeline-marker svg {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+.rm-timeline-scroll .viz-timeline-marker:not([class*="viz-timeline-tone-"]) { color: var(--text-muted); }
+.rm-timeline-scroll .viz-timeline-marker:not([class*="viz-timeline-tone-"]):hover { color: var(--text-bright); }
+.rm-timeline-scroll .viz-timeline-baseline,
+.rm-timeline-scroll .viz-timeline-connector { top: calc(var(--viz-timeline-bar-inset) / 2); }
+.rm-timeline-scroll .viz-timeline-baseline { padding: 0; }
+.rm-timeline-scroll .viz-timeline-row { column-gap: 0; }
+/* Long capability names wrap to two lines above the progress line. */
+.rm-timeline-scroll .viz-timeline-name-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  font-family: var(--font-body);
+  font-size: calc(var(--fs-prose-ui) * var(--font-body-scale));
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+}
+.rm-timeline-scroll .viz-timeline-quarter {
+  font-family: var(--font-body);
+  font-size: calc(var(--fs-prose-ui) * var(--font-body-scale));
+  font-weight: var(--fw-semibold);
+  letter-spacing: normal;
+  color: var(--text-bright);
+}
+.rm-timeline-scroll .viz-timeline-lane:hover .viz-timeline-name {
+  background: linear-gradient(var(--interactive-wash), var(--interactive-wash)), var(--bg-surface);
+}
+.rm-timeline-scroll .viz-timeline-name,
+.rm-timeline-scroll .viz-timeline-axis .viz-timeline-row > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  align-self: stretch;
+  padding-right: var(--space-3);
+  background: var(--bg-surface);
+}
+/* Isolated lane tracks keep their spans and markers under the pinned names. */
+.rm-timeline-scroll .viz-timeline-lane-track { isolation: isolate; }
+.rm-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  color: var(--interactive);
+  text-decoration: none;
+}
+.rm-link:hover { text-decoration: underline; }
+.rm-link svg { width: var(--icon-sm); height: var(--icon-sm); }
+.rm-chip-row { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.rm-group + .rm-group { margin-top: var(--space-5); }
+/* Gate rows in a group share one id-chip column so titles align. */
+#rm-gates .rm-list { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+#rm-gates .rm-list > * { grid-column: 1 / -1; }
+#rm-gates .rm-list > .rm-row, #rm-gates .rm-list > .rm-list { grid-template-columns: subgrid; }
+#rm-gates .rm-list[hidden] { display: none; }
+#rm-gates .rm-row .status-chip { justify-self: start; }
+.rm-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  border: 0;
+  border-top: var(--border-hair) solid var(--border);
+  background: none;
+  width: 100%;
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.rm-more:hover { color: var(--interactive); }
+.rm-more:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-width) * -1); }
+.rm-more svg { width: var(--icon-sm); height: var(--icon-sm); transition: transform var(--motion-fast); }
+.rm-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.rm-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-2) var(--space-2);
+}
+/* Doubled class outranks the doc-body h3 rule (margin, padding, top rule). */
+.rm-group-title.rm-group-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-body);
+  font-size: calc(var(--fs-prose-body) * var(--font-body-scale));
+  font-weight: var(--fw-semibold);
+  color: var(--text-bright);
+}
+
+/* Drilldown modal: a wide .modal-panel with progress, milestones, then ADO items stacked full width. */
+.modal-panel.rm-modal {
+  width: min(calc(var(--space-6) * 30), 92vw);
+  max-width: none;
+  max-height: 85vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.rm-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  border-bottom: var(--border-hair) solid var(--border);
+}
+.rm-detail-title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: calc(var(--fs-prose-lg) * var(--font-body-scale));
+  font-weight: var(--fw-semibold);
+  color: var(--text-bright);
+}
+.rm-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  overflow-y: auto;
+  min-height: 0;
+}
+.rm-detail-section { display: flex; flex-direction: column; gap: var(--space-2); }
+.rm-detail-label {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.rm-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  color: var(--text-muted);
+}
+.rm-stat-num {
+  font-family: var(--font-body);
+  font-size: calc(var(--fs-prose-xl) * var(--font-body-scale));
+  font-weight: var(--fw-semibold);
+  color: var(--text-bright);
+}
+.rm-ms { border-top: var(--border-hair) solid var(--border); }
+.rm-ms > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  cursor: pointer;
+  list-style: none;
+}
+.rm-ms > summary::-webkit-details-marker { display: none; }
+.rm-ms > summary:hover .rm-row-title { color: var(--interactive); }
+.rm-ms > summary svg { width: var(--icon-sm); height: var(--icon-sm); }
+.rm-ms-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-1) var(--space-3) var(--space-6);
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  color: var(--text-muted);
+}
+.rm-ms-body .progress-track { max-width: calc(var(--space-6) * 6); }
+/* ADO items: one-line rows sharing id / title / points / sprint columns, one status bucket at a time. */
+.rm-items-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.rm-items {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.rm-items[hidden] { display: none; }
+.rm-item {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-top: var(--border-hair) solid var(--border);
+  font-family: var(--font);
+  font-size: var(--fs-mono);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+a.rm-item:hover { background: var(--state-hover-bg); }
+a.rm-item:hover .rm-item-title { color: var(--interactive); }
+.rm-item-id { color: var(--text-dim); }
+.rm-item-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: calc(var(--fs-prose-sm) * var(--font-body-scale));
+  color: var(--text-bright);
+}
+.rm-item-title svg { flex: none; width: var(--icon-sm); height: var(--icon-sm); color: var(--error); }
+.rm-item-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rm-item-pts, .rm-item-sprint { white-space: nowrap; text-align: right; }
+</style>
+
+<p class="utility-intro">
+  FY27 capabilities, milestones and gates from the roadmap, the roadmap story plan and the PRDs,
+  with live ADO progress in the desktop app. Read-only: edit the source documents and rebuild.
+</p>
+
+<div class="utility-body">
+  <section class="settings-panel rm-panel" aria-labelledby="rm-tl-title">
+    <header class="settings-panel-head">
+      <div class="rm-head-row">
+        <h2 class="settings-subhead" id="rm-tl-title">Timeline</h2>
+        <a class="rm-link" id="rm-tl-source" href="#"><i data-lucide="file-text"></i><span>Source</span></a>
+      </div>
+      <div class="rm-status" id="rm-status" role="status"></div>
+      <div class="rm-keys">
+        <div id="rm-phase-legend"></div>
+        <div class="rm-glyph-key" id="rm-glyph-key"></div>
+      </div>
+    </header>
+    <div class="rm-timeline-well"><div class="rm-timeline-scroll"><div id="rm-timeline"></div></div></div>
+    <div id="rm-unscheduled"></div>
+  </section>
+
+  <div class="rm-pair">
+    <section class="settings-panel rm-panel" aria-labelledby="rm-attn-title">
+      <header class="settings-panel-head">
+        <div class="rm-head-row">
+          <h2 class="settings-subhead" id="rm-attn-title">Attention</h2>
+          <span class="rm-count" id="rm-attn-count"></span>
+        </div>
+      </header>
+      <div class="rm-list" id="rm-attention"></div>
+    </section>
+
+    <section class="settings-panel rm-panel" aria-labelledby="rm-gates-title">
+      <header class="settings-panel-head">
+        <div class="rm-head-row">
+          <h2 class="settings-subhead" id="rm-gates-title">Gates</h2>
+          <span class="rm-count" id="rm-gates-count"></span>
+        </div>
+      </header>
+      <div id="rm-gates"></div>
+    </section>
+  </div>
+</div>
+
+<script id="rm-data" type="application/json">__ROADMAP_DATA__</script>
+<script>
+(function () {
+  var DATA;
+  try { DATA = JSON.parse(document.getElementById('rm-data').textContent); }
+  catch (e) { DATA = null; }
+  if (!DATA || typeof DATA !== 'object') {
+    DATA = { lanes: [], milestones: [], plan_stories: [], sprints: [], gates: [], errors: ['Roadmap data did not load.'] };
+  }
+  var lanes = DATA.lanes || [];
+  var milestones = DATA.milestones || [];
+  var planStories = DATA.plan_stories || [];
+  var today = DATA.today || new Date().toISOString().slice(0, 10);
+  var live = null;          // bridge result once loaded
+  var liveState = 'lan';    // lan | loading | live | error
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var TYPE_ICON = { internal: 'building-2', external: 'globe', both: 'arrow-left-right' };
+  var TYPE_LABEL = { internal: 'Internal', external: 'External', both: 'Internal and external' };
+  var DAY_MS = 86400000;
+  var GATES_SHOWN = 3;
+
+  var laneById = {};
+  lanes.forEach(function (lane) { laneById[lane.id] = lane; });
+  var msById = {};
+  milestones.forEach(function (ms) { msById[ms.id] = ms; });
+
+  function esc(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function lucideIn(node) {
+    if (window.lucide && node) {
+      window.lucide.createIcons({ nodes: node.querySelectorAll('[data-lucide]'), attrs: { 'stroke-width': 2 } });
+    }
+  }
+  function dayMs(text) {
+    var match = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(text || ''));
+    return match ? Date.UTC(+match[1], +match[2] - 1, match[3] ? +match[3] : 1) : NaN;
+  }
+  function fmtDay(text) {
+    var ms = dayMs(text);
+    if (isNaN(ms)) return '';
+    var day = new Date(ms);
+    return MONTHS[day.getUTCMonth()] + ' ' + day.getUTCDate() + ', ' + day.getUTCFullYear();
+  }
+  function fmtMonth(text) {
+    var ms = dayMs(text);
+    if (isNaN(ms)) return '';
+    var day = new Date(ms);
+    return MONTHS[day.getUTCMonth()] + ' ' + day.getUTCFullYear();
+  }
+  function capitalize(text) { return text ? text.charAt(0).toUpperCase() + text.slice(1) : ''; }
+
+  // Python-Markdown toc slug: drop punctuation, lowercase, collapse spaces and dashes.
+  function headingSlug(heading) {
+    return String(heading || '').replace(/[^\w\s-]/g, '').trim().toLowerCase().replace(/[-\s]+/g, '-');
+  }
+  function sourceHref(source) {
+    if (!source || !source.doc) return '';
+    var href = '/' + source.doc.replace(/\.md$/, '') + '/index.html';
+    return source.heading ? href + '#' + headingSlug(source.heading) : href;
+  }
+  function sourceLink(source, label) {
+    var href = sourceHref(source);
+    if (!href) return '';
+    var text = label || (source.doc.split('/').pop() + (source.heading ? ' - ' + source.heading : ''));
+    return '<a class="rm-link" href="' + esc(href) + '"><i data-lucide="file-text"></i><span>' + esc(text) + '</span></a>';
+  }
+
+  // --- Sprints and phases ---------------------------------------------------
+  function sprintList() {
+    var list = (DATA.sprints || []).slice();
+    var iteration = live && live.iteration;
+    if (iteration && iteration.start && iteration.end) {
+      var known = list.some(function (sprint) { return sprint.name === iteration.name; });
+      if (!known) list.push({ name: iteration.name, start: iteration.start.slice(0, 10), end: iteration.end.slice(0, 10) });
+    }
+    list.sort(function (a, b) { return dayMs(a.start) - dayMs(b.start); });
+    return list;
+  }
+  function currentSprint() {
+    var iteration = live && live.iteration;
+    var list = sprintList();
+    if (iteration) {
+      for (var i = 0; i < list.length; i++) if (list[i].name === iteration.name) return list[i];
+    }
+    var now = dayMs(today);
+    for (var j = 0; j < list.length; j++) {
+      if (dayMs(list[j].start) <= now && now <= dayMs(list[j].end)) return list[j];
+    }
+    return null;
+  }
+  // Last day of the sprint after the current one; falls back to four weeks out.
+  function horizonEnd() {
+    var now = dayMs(today);
+    var upcoming = sprintList().filter(function (sprint) { return dayMs(sprint.end) >= now; });
+    if (upcoming.length >= 2) return dayMs(upcoming[1].end);
+    if (upcoming.length === 1) return Math.max(dayMs(upcoming[0].end), now + 28 * DAY_MS);
+    return now + 28 * DAY_MS;
+  }
+  function currentPhase(lane) {
+    var now = dayMs(today);
+    var phases = lane.phases || [];
+    for (var i = 0; i < phases.length; i++) {
+      if (dayMs(phases[i].start) <= now && now <= dayMs(phases[i].end)) return capitalize(phases[i].kind);
+    }
+    if (!phases.length) return 'No phases';
+    if (now < dayMs(phases[0].start)) return 'Not started';
+    if (now > dayMs(phases[phases.length - 1].end)) return 'Past last phase';
+    return 'Between phases';
+  }
+
+  // --- Progress -------------------------------------------------------------
+  function hasLive() { return liveState === 'live' && !!live; }
+  function laneProgress(laneId) {
+    if (!hasLive() || !live.lanes) return null;
+    var progress = live.lanes[laneId];
+    if (!progress || !progress.total_items) return null;
+    return progress;
+  }
+  function laneItems(laneId) {
+    return (hasLive() && live.items && live.items[laneId]) || [];
+  }
+  // Planned work for a milestone: plan stories in the lane due by the milestone, with done state when live.
+  function milestoneWork(ms) {
+    var listed = ms.stories || [];
+    if (!ms.due && !listed.length) return null;
+    var due = dayMs(ms.due), now = dayMs(today);
+    var doneIds = {};
+    laneItems(ms.lane).forEach(function (item) { if (item.done) doneIds[String(item.id)] = true; });
+    // A milestone that lists its ADO stories uses them; otherwise it counts lane stories planned by its due date.
+    var planned = listed.length ? listed.map(function (id) {
+      var story = planStories.filter(function (s) { return String(s.ado_id) === String(id); })[0];
+      return { ado_id: id, sprint_end: story ? story.sprint_end : null };
+    }) : planStories.filter(function (story) {
+      return story.lane === ms.lane && story.sprint_end && dayMs(story.sprint_end) <= due;
+    });
+    if (!planned.length) return null;
+    var elapsed = planned.filter(function (story) { return story.sprint_end && dayMs(story.sprint_end) < now; }).length;
+    var figures = hasLive() && live.milestones ? live.milestones[ms.id] : null;
+    var done = null;
+    if (hasLive()) {
+      done = figures ? figures.planned_done : planned.filter(function (story) {
+        return story.ado_id != null && doneIds[String(story.ado_id)];
+      }).length;
+    }
+    return {
+      total: figures ? figures.planned_total : planned.length,
+      done: done,
+      elapsed: elapsed,
+      percent: figures ? figures.percent : null
+    };
+  }
+
+  // Signals per milestone: overdue, due soon, plan status, behind pace, date disagreement.
+  function milestoneSignals(ms) {
+    var signals = [];
+    var work = milestoneWork(ms);
+    var known = work && work.done != null;
+    var isDone = !!ms.done || (known && work.total > 0 && work.done >= work.total);
+    // Vendor-run work has no internal completion signal, so its dates raise no alerts.
+    var untracked = !!ms.vendor && !isDone;
+    var now = dayMs(today);
+    var due = dayMs(ms.due);
+    var planStatus = (ms.plan && ms.plan.status) || '';
+    if (!isNaN(due) && !isDone && !untracked) {
+      if (due < now) {
+        signals.push({ kind: 'overdue', tone: 'danger', icon: 'circle-alert',
+          text: known ? 'Past target, not done' : 'Past target, no completion signal' });
+      } else if (due <= horizonEnd()) {
+        signals.push({ kind: 'soon', tone: 'warn', icon: 'clock', text: 'Due within two sprints' });
+      }
+    }
+    // Plan status and a differing plan date fold into one signal.
+    var planDate = ms.plan && ms.plan.target;
+    var planMoved = !!(planDate && ms.target_month && planDate.slice(0, 7) !== ms.target_month);
+    if (/slip/i.test(planStatus)) {
+      signals.push({ kind: 'slips', tone: 'danger', icon: 'trending-down',
+        text: planMoved ? 'Plan slips to ' + fmtDay(planDate) : 'Plan says slips' });
+    } else if (/risk/i.test(planStatus)) {
+      signals.push({ kind: 'risk', tone: 'warn', icon: 'triangle-alert',
+        text: planMoved ? 'At risk, plan lands ' + fmtDay(planDate) : 'Plan says at risk' });
+    } else if (planMoved) {
+      signals.push({ kind: 'dates', tone: 'warn', icon: 'git-compare-arrows', text: 'Plan lands ' + fmtDay(planDate) });
+    }
+    if (known && !isDone && !untracked && work.done < work.elapsed) {
+      signals.push({ kind: 'behind', tone: 'warn', icon: 'gauge',
+        text: 'Behind: ' + work.done + ' of ' + work.elapsed + ' stories from past sprints done' });
+    }
+    return { list: signals, work: work, done: isDone, known: known, untracked: untracked };
+  }
+  function toneFor(info) {
+    if (info.done) return 'ok';
+    var tones = info.list.map(function (signal) { return signal.tone; });
+    if (tones.indexOf('danger') >= 0) return 'danger';
+    if (tones.indexOf('warn') >= 0) return 'warn';
+    return '';
+  }
+  function statusText(ms, info) {
+    if (info.done) return 'Done';
+    if (info.untracked) return 'Vendor-run, not tracked';
+    if (ms.plan && ms.plan.status) return ms.plan.status;
+    return ms.unscheduled ? 'To be scheduled' : 'No plan status';
+  }
+  function workText(work) {
+    if (!work) return 'No planned stories';
+    if (work.done == null) return work.total + ' planned stories';
+    return work.done + ' of ' + work.total + ' planned stories done';
+  }
+
+  // --- Status line ----------------------------------------------------------
+  function renderStatus() {
+    var node = document.getElementById('rm-status');
+    var built = 'Built ' + esc(DATA.generated || '');
+    var html;
+    if (liveState === 'loading') {
+      html = '<i data-lucide="loader"></i><span class="rm-status-text">Loading ADO progress... ' + built + '</span>';
+    } else if (liveState === 'live') {
+      html = '<i data-lucide="circle-check" class="rm-tone-ok"></i><span class="rm-status-text">Live ADO progress fetched ' +
+        esc(live.fetched || '') + '. ' + built + '</span>';
+    } else if (liveState === 'error') {
+      html = '<i data-lucide="circle-alert" class="rm-tone-danger"></i><span class="rm-status-text rm-tone-danger">ADO progress failed: ' +
+        esc((live && live.error) || 'unknown error') + '. Showing the ' + built.toLowerCase() + ' snapshot.</span>';
+    } else {
+      html = '<i data-lucide="wifi-off"></i><span class="rm-status-text">Live progress is unavailable outside the desktop app. Showing the build snapshot. ' + built + '</span>';
+    }
+    if (liveState === 'live' || liveState === 'error') {
+      html += '<button type="button" class="icon-button" id="rm-refresh" aria-label="Refresh ADO progress" data-tooltip="Refresh ADO progress"><i data-lucide="refresh-cw"></i></button>';
+    }
+    var notes = (DATA.errors || []).concat((live && live.errors) || []);
+    node.innerHTML = html;
+    if (notes.length) {
+      var warn = document.createElement('span');
+      warn.className = 'rm-tone-warn rm-reason';
+      warn.setAttribute('data-tooltip', notes.join('\n'));
+      warn.innerHTML = '<i data-lucide="triangle-alert"></i>' + notes.length + (notes.length === 1 ? ' note' : ' notes');
+      node.appendChild(warn);
+    }
+    var refresh = document.getElementById('rm-refresh');
+    if (refresh) refresh.addEventListener('click', loadLive);
+    lucideIn(node);
+  }
+
+  // --- Attention list -------------------------------------------------------
+  function renderAttention() {
+    var node = document.getElementById('rm-attention');
+    var rows = [];
+    milestones.forEach(function (ms) {
+      var info = milestoneSignals(ms);
+      if (!info.list.length) return;
+      var sortMs = dayMs(ms.due);
+      if (isNaN(sortMs)) sortMs = dayMs(ms.plan && ms.plan.target);
+      rows.push({ ms: ms, info: info, sort: isNaN(sortMs) ? Infinity : sortMs });
+    });
+    rows.sort(function (a, b) { return a.sort - b.sort; });
+    document.getElementById('rm-attn-count').textContent = rows.length + (rows.length === 1 ? ' milestone' : ' milestones');
+    if (!rows.length) {
+      node.innerHTML = '<div class="rm-empty">Nothing needs attention.</div>';
+      return;
+    }
+    node.innerHTML = rows.map(function (row) {
+      var ms = row.ms, lane = laneById[ms.lane] || {};
+      var reasons = row.info.list.map(function (signal) {
+        return '<span class="rm-reason rm-tone-' + signal.tone + '">' + esc(signal.text) + '</span>';
+      }).join('');
+      var tone = toneFor(row.info) || 'muted';
+      var icon = tone === 'danger' ? 'circle-alert' : 'triangle-alert';
+      return '<button type="button" class="rm-row rm-attn-row" data-lane="' + esc(ms.lane) + '" data-ms="' + esc(ms.id) + '">' +
+        '<i data-lucide="' + icon + '" class="rm-attn-icon rm-tone-' + tone + '"></i>' +
+        '<span class="rm-row-body"><span class="rm-row-title">' + esc(ms.name) + '</span>' +
+        '<span class="rm-row-sub">' + esc(lane.capability || ms.lane) + '</span>' +
+        '<span class="rm-row-sub rm-reasons">' + reasons + '</span></span>' +
+        '<span class="rm-row-side">' + esc(ms.due ? fmtMonth(ms.target_month) : 'Unscheduled') + '</span>' +
+        '</button>';
+    }).join('');
+    lucideIn(node);
+  }
+
+  // --- Timeline -------------------------------------------------------------
+  function markerTooltip(ms, info) {
+    var lines = [ms.name, 'Target: ' + fmtMonth(ms.target_month),
+      'Type: ' + (TYPE_LABEL[ms.type] || 'Internal') + (ms.billable ? ', billable' : ', not billable'),
+      'Status: ' + statusText(ms, info)];
+    if (ms.plan && ms.plan.target) lines.push('Plan date: ' + fmtDay(ms.plan.target));
+    if (info.work) lines.push('Planned work: ' + workText(info.work));
+    return lines.join('\n');
+  }
+  // Opens the chart about a month before today, once per page load.
+  var timelineScrolled = false;
+  function scrollToToday(node) {
+    var scroller = node.closest('.rm-timeline-scroll');
+    var rule = node.querySelector('.viz-timeline-today');
+    var name = node.querySelector('.viz-timeline-lane .viz-timeline-name');
+    var track = node.querySelector('.viz-timeline-lane-track');
+    if (!scroller || !rule || !name || !track || !track.offsetWidth) return;
+    timelineScrolled = true;
+    // Start of the month before today's month, so the view opens on a month boundary.
+    var ruleLeft = rule.getBoundingClientRect().left;
+    var starts = monthStarts(scroller).filter(function (left) { return left <= ruleLeft; });
+    var target = starts.length > 1 ? starts[starts.length - 2] : (starts[0] || ruleLeft);
+    var visibleLeft = scroller.getBoundingClientRect().left + name.offsetWidth;
+    scroller.scrollLeft = Math.max(0, scroller.scrollLeft + target - visibleLeft);
+    if (!scroller.__rmLabelsBound) {
+      scroller.__rmLabelsBound = true;
+      var pending = false;
+      scroller.addEventListener('scroll', function () {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(function () { pending = false; keepLabelsInView(scroller); });
+      });
+    }
+    keepLabelsInView(scroller);
+  }
+  function monthStarts(scroller) {
+    return Array.prototype.map.call(scroller.querySelectorAll('.viz-timeline-month'), function (tick) {
+      return tick.getBoundingClientRect().left;
+    });
+  }
+  // Slides each phase label to the first month start past the pinned names; milestones sit on month
+  // boundaries, so the label's left padding keeps it clear of them.
+  function keepLabelsInView(scroller) {
+    if (!scroller) return;
+    var name = scroller.querySelector('.viz-timeline-lane .viz-timeline-name');
+    if (!name) return;
+    var visibleLeft = scroller.getBoundingClientRect().left + name.offsetWidth - 1;
+    var anchor = monthStarts(scroller).filter(function (left) { return left >= visibleLeft; })[0];
+    scroller.querySelectorAll('.viz-timeline-span').forEach(function (span) {
+      var label = span.querySelector('.viz-timeline-span-label');
+      if (!label) return;
+      var rect = span.getBoundingClientRect();
+      var shift = rect.left < visibleLeft && anchor != null ? anchor - rect.left : 0;
+      shift = Math.max(0, Math.min(shift, rect.width - label.offsetWidth));
+      label.style.transform = shift ? 'translateX(' + Math.round(shift) + 'px)' : '';
+    });
+    // A quarter header that starts under the pinned names keeps its text in view.
+    scroller.querySelectorAll('.viz-timeline-quarter').forEach(function (cell) {
+      var left = cell.getBoundingClientRect().left;
+      cell.style.paddingLeft = left < visibleLeft ? Math.round(visibleLeft - left) + 'px' : '';
+    });
+  }
+  function renderTimeline() {
+    var node = document.getElementById('rm-timeline');
+    if (!window.HvViz || !window.HvViz.timeline) {
+      node.innerHTML = '<div class="rm-empty">Timeline primitive is not loaded.</div>';
+      return;
+    }
+    var current = currentSprint();
+    var bands = sprintList().map(function (sprint) {
+      return { start: sprint.start, end: sprint.end, label: sprint.name, current: !!(current && current.name === sprint.name) };
+    });
+    var tlLanes = lanes.map(function (lane) {
+      var progress = laneProgress(lane.id);
+      var markers = [];
+      milestones.forEach(function (ms) {
+        if (ms.lane !== lane.id || ms.unscheduled || !ms.due) return;
+        var info = milestoneSignals(ms);
+        var planTarget = ms.plan && ms.plan.target;
+        var baseline = planTarget && planTarget.slice(0, 7) !== ms.target_month ? planTarget : null;
+        var tooltip = markerTooltip(ms, info);
+        markers.push({ id: ms.id, date: ms.due, baseline: baseline, icon: TYPE_ICON[ms.type] || TYPE_ICON.internal,
+          tone: toneFor(info), tooltip: tooltip, ariaLabel: tooltip.replace(/\n/g, '. ') });
+      });
+      var share = null;
+      if (progress) share = progress.percent != null ? progress.percent / 100 : progress.done_items / progress.total_items;
+      return {
+        id: lane.id,
+        label: lane.capability,
+        sub: share != null
+          ? Math.round(share * 100) + '% done, ' + progress.done_items + '/' + progress.total_items + ' items'
+          : currentPhase(lane),
+        spans: lane.phases || [],
+        progress: share,
+        markers: markers
+      };
+    });
+    window.HvViz.timeline(node, {
+      domain: DATA.domain || {}, today: today, phaseKinds: DATA.phase_kinds || [],
+      bands: bands, lanes: tlLanes,
+      emptyMessage: 'No roadmap lanes parsed. Check the FY27 Phases table.',
+      onLaneClick: function (laneId) { openDetail(laneId, null); },
+      onMarkerClick: function (laneId, msId) { openDetail(laneId, msId); }
+    });
+    var domainStart = dayMs((DATA.domain || {}).start), domainEnd = dayMs((DATA.domain || {}).end);
+    if (!isNaN(domainStart) && !isNaN(domainEnd)) {
+      var startDay = new Date(domainStart), endDay = new Date(domainEnd);
+      var monthCount = (endDay.getUTCFullYear() - startDay.getUTCFullYear()) * 12 +
+        endDay.getUTCMonth() - startDay.getUTCMonth() + 1;
+      node.style.setProperty('--rm-months', String(Math.max(1, monthCount)));
+    }
+    lucideIn(node);
+    requestAnimationFrame(function () {
+      if (!timelineScrolled) scrollToToday(node);
+      else keepLabelsInView(node.closest('.rm-timeline-scroll'));
+    });
+    var firstSource = lanes.length ? lanes[0].source : null;
+    var sourceEl = document.getElementById('rm-tl-source');
+    var href = sourceHref(firstSource);
+    if (href) sourceEl.setAttribute('href', href); else sourceEl.hidden = true;
+  }
+  function renderKeys() {
+    var kinds = DATA.phase_kinds || [];
+    if (window.HvViz && window.HvViz.legend && window.HvViz.timelinePhaseColor) {
+      window.HvViz.legend('rm-phase-legend', kinds.map(function (kind) {
+        return { label: capitalize(kind), color: window.HvViz.timelinePhaseColor(kinds, kind) };
+      }));
+    }
+    var key = document.getElementById('rm-glyph-key');
+    key.innerHTML = ['internal', 'external', 'both'].map(function (type) {
+      return '<span><i data-lucide="' + TYPE_ICON[type] + '"></i>' + esc(TYPE_LABEL[type]) + '</span>';
+    }).join('') +
+      '<span class="rm-tone-danger"><i data-lucide="circle-alert"></i>Overdue or slips</span>' +
+      '<span class="rm-tone-warn"><i data-lucide="triangle-alert"></i>Needs attention</span>' +
+      '<span class="rm-tone-ok"><i data-lucide="circle-check"></i>Done</span>';
+    lucideIn(key);
+  }
+  function renderUnscheduled() {
+    var node = document.getElementById('rm-unscheduled');
+    var html = '';
+    lanes.forEach(function (lane) {
+      var list = milestones.filter(function (ms) { return ms.lane === lane.id && (ms.unscheduled || !ms.due); });
+      if (!list.length) return;
+      html += '<div class="rm-group"><div class="rm-group-head"><h3 class="rm-group-title">' + esc(lane.capability) +
+        ': to be scheduled</h3></div><div class="rm-list">' +
+        list.map(function (ms) {
+          return '<button type="button" class="rm-row" data-lane="' + esc(lane.id) + '" data-ms="' + esc(ms.id) + '">' +
+            '<i data-lucide="' + (TYPE_ICON[ms.type] || TYPE_ICON.internal) + '" class="rm-tone-muted"></i>' +
+            '<span class="rm-row-body"><span class="rm-row-title">' + esc(ms.name) + '</span>' +
+            '<span class="rm-row-sub">' + esc((TYPE_LABEL[ms.type] || 'Internal') + (ms.billable ? ', billable' : '')) + '</span></span>' +
+            '<span class="rm-row-side rm-tone-muted"><i data-lucide="circle-dashed"></i></span></button>';
+        }).join('') + '</div></div>';
+    });
+    node.innerHTML = html;
+    lucideIn(node);
+  }
+
+  // --- Gates ----------------------------------------------------------------
+  // Orders "needed by" text: Now, then by phase number (design before build), then the rest.
+  function gateRank(gate) {
+    var text = String(gate.needed_by || '');
+    if (!text) return 1000;
+    if (/^now\b/i.test(text)) return -1;
+    if (/^later\b/i.test(text)) return 900;
+    var phase = /phase\s+(\d+)([a-z]?)/i.exec(text);
+    if (!phase) return 500;
+    var rank = +phase[1] * 10 + (phase[2] ? phase[2].toLowerCase().charCodeAt(0) - 96 : 0);
+    if (/design/i.test(text) || /^before/i.test(text)) rank -= 0.5;
+    return rank;
+  }
+  function renderGates() {
+    var node = document.getElementById('rm-gates');
+    var gates = DATA.gates || [];
+    document.getElementById('rm-gates-count').textContent = gates.length + ' open';
+    if (!gates.length) {
+      node.innerHTML = '<div class="rm-empty">No open gates or questions.</div>';
+      return;
+    }
+    var order = [], groups = {};
+    gates.forEach(function (gate, index) {
+      if (!groups[gate.group]) { groups[gate.group] = []; order.push(gate.group); }
+      groups[gate.group].push({ gate: gate, index: index });
+    });
+    order.sort(function (a, b) { return (a === 'Roadmap' ? 0 : 1) - (b === 'Roadmap' ? 0 : 1); });
+    node.innerHTML = order.map(function (group) {
+      var rows = groups[group].sort(function (a, b) {
+        return (gateRank(a.gate) - gateRank(b.gate)) || (a.index - b.index);
+      });
+      var source = rows[0].gate.source;
+      var html = rows.map(function (row) {
+        var gate = row.gate;
+        var side = gate.needed_by ? 'Needed by ' + gate.needed_by : (gate.owner ? 'Owner: ' + gate.owner : '');
+        var blocks = gate.blocks ? '<span class="rm-row-sub">Blocks ' + esc(gate.blocks) + '</span>' : '';
+        return '<div class="rm-row rm-row-static">' +
+          '<span class="status-chip status-chip-outlined-muted">' + esc(gate.id) + '</span>' +
+          '<span class="rm-row-body"><span class="rm-row-title">' + esc(gate.text) + '</span>' + blocks + '</span>' +
+          '<span class="rm-row-side">' + esc(side) + '</span></div>';
+      });
+      // Past GATES_SHOWN rows, the rest of the group folds behind an "N more" toggle.
+      var extra = html.length - GATES_SHOWN;
+      var list = extra > 0
+        ? html.slice(0, GATES_SHOWN).join('') + '<div class="rm-list" hidden>' + html.slice(GATES_SHOWN).join('') + '</div>' +
+          '<button type="button" class="rm-more" aria-expanded="false" data-more="' + extra + '">' +
+          '<i data-lucide="chevron-down"></i><span>' + extra + ' more...</span></button>'
+        : html.join('');
+      return '<div class="rm-group"><div class="rm-group-head"><h3 class="rm-group-title">' + esc(group) +
+        ' <span class="rm-count">' + rows.length + '</span></h3>' + sourceLink(source, 'Source') + '</div><div class="rm-list">' +
+        list + '</div></div>';
+    }).join('');
+    lucideIn(node);
+  }
+
+  function toggleMore(button) {
+    var open = button.getAttribute('aria-expanded') !== 'true';
+    button.previousElementSibling.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    button.querySelector('span').textContent = open ? 'Show fewer' : button.getAttribute('data-more') + ' more...';
+  }
+
+  // --- Detail ---------------------------------------------------------------
+  var detailState = { overlay: null, opener: null, onKey: null };
+
+  function closeDetail() {
+    var overlay = detailState.overlay;
+    if (!overlay) return;
+    document.removeEventListener('keydown', detailState.onKey, true);
+    overlay.classList.remove('visible');
+    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    detailState.overlay = null;
+    var opener = detailState.opener;
+    detailState.opener = null;
+    if (opener && document.body.contains(opener) && opener.focus) opener.focus();
+  }
+  window.__roadmapCloseDetail = closeDetail;
+
+  function itemGroup(item) {
+    if (!item.in_ado) return 'missing';
+    if (item.done) return 'done';
+    if (/^(new|to do|proposed|approved)$/i.test(item.state || '')) return 'new';
+    return 'active';
+  }
+  // Planned completion order: sprint, then the story plan's order, then id; unscheduled items last.
+  var planRank = {};
+  planStories.forEach(function (story, index) {
+    if (story.ado_id != null && story.ado_id !== '') planRank[String(story.ado_id)] = index;
+    if (story.id) planRank[String(story.id)] = index;
+  });
+  function sprintKey(item) {
+    var parts = String(item.iteration || '').split(/[\\\/]/);
+    return parts[parts.length - 1];
+  }
+  function byPlannedOrder(a, b) {
+    var sa = sprintKey(a), sb = sprintKey(b);
+    if (sa !== sb) return !sa ? 1 : !sb ? -1 : (sa < sb ? -1 : 1);
+    var ra = planRank[String(a.id)], rb = planRank[String(b.id)];
+    if (ra != null || rb != null) {
+      if (ra == null) return 1;
+      if (rb == null) return -1;
+      if (ra !== rb) return ra - rb;
+    }
+    return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+  }
+  function itemRow(item) {
+    var hasPoints = item.points != null && item.points !== '';
+    var isBug = /bug/i.test(item.type || '');
+    var inner = '<span class="rm-item-id">' + esc(item.in_ado ? '#' + item.id : item.id) + '</span>' +
+      '<span class="rm-item-title">' + (isBug ? '<i data-lucide="bug" aria-label="Bug"></i>' : '') +
+      '<span class="rm-item-text">' + esc(item.title) + '</span></span>' +
+      '<span class="rm-item-pts">' + (hasPoints ? esc(item.points + ' pts') : '') + '</span>' +
+      '<span class="rm-item-sprint">' + esc(item.iteration || '') + '</span>';
+    var tip = ' data-tooltip="' + esc(item.title) + '"';
+    if (item.in_ado && item.url) return '<a class="rm-item" href="' + esc(item.url) + '"' + tip + '>' + inner + '</a>';
+    return '<div class="rm-item"' + tip + '>' + inner + '</div>';
+  }
+  // The segmented control above the ADO items shows one status bucket at a time.
+  function bindItemTabs(panel) {
+    var track = panel.querySelector('.rm-items-head .segmented');
+    if (!track) return;
+    track.addEventListener('click', function (event) {
+      var option = event.target.closest('.segmented-option');
+      if (!option) return;
+      // Hold the modal's height so a shorter bucket does not re-center it under the pointer.
+      if (!panel.style.minHeight) panel.style.minHeight = panel.offsetHeight + 'px';
+      var key = option.getAttribute('data-bucket');
+      track.querySelectorAll('.segmented-option').forEach(function (other, index) {
+        var on = other === option;
+        other.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) track.style.setProperty('--segment-index', index);
+      });
+      panel.querySelectorAll('.rm-items[data-bucket]').forEach(function (list) {
+        list.hidden = list.getAttribute('data-bucket') !== key;
+      });
+    });
+  }
+  function progressBar(percent) {
+    return '<span class="progress-track"><span class="progress-fill" data-width="' + Math.max(0, Math.min(100, percent || 0)) + '"></span></span>';
+  }
+  function detailHTML(lane, focusMsId) {
+    var progress = laneProgress(lane.id);
+    var headStat;
+    if (progress) {
+      var percent = progress.percent == null ? null : progress.percent;
+      headStat = '<div class="rm-stat"><span class="rm-stat-num">' + (percent == null ? '-' : percent + '%') + '</span>' +
+        '<span>' + progress.done_items + '/' + progress.total_items + ' items</span>' +
+        '<span>' + progress.done_points + '/' + progress.total_points + ' points</span></div>' +
+        (percent == null ? '' : progressBar(percent));
+    } else if (liveState === 'live') {
+      headStat = '<div class="rm-stat">No ADO Feature items or planned stories for this capability.</div>';
+    } else {
+      headStat = '<div class="rm-stat"><i data-lucide="wifi-off"></i>Live ADO progress is unavailable' +
+        (liveState === 'loading' ? ' until loading finishes.' : ' here.') + '</div>';
+    }
+    var features = (lane.features || []).length ? 'ADO Feature ' + lane.features.join(', ') : 'No ADO Feature';
+
+    var laneMs = milestones.filter(function (ms) { return ms.lane === lane.id; });
+    var msHTML = laneMs.length ? laneMs.map(function (ms) {
+      var info = milestoneSignals(ms);
+      var tone = toneFor(info);
+      var icon = info.done ? 'circle-check' : (TYPE_ICON[ms.type] || TYPE_ICON.internal);
+      var work = info.work;
+      var lines = [
+        '<span>Target: ' + esc(ms.due ? fmtMonth(ms.target_month) + ' (due ' + fmtDay(ms.due) + ')' : 'To be scheduled') + '</span>',
+        '<span>' + esc((TYPE_LABEL[ms.type] || 'Internal') + (ms.billable ? ', billable' : ', not billable')) + '</span>',
+        '<span>Status: <span class="rm-tone-' + (tone || 'muted') + '">' + esc(statusText(ms, info)) + '</span></span>'
+      ];
+      if (ms.plan) {
+        lines.push('<span>Plan: ' + esc(ms.plan.names.join('; ')) + (ms.plan.target ? ' - ' + esc(fmtDay(ms.plan.target)) : '') + '</span>');
+      }
+      lines.push('<span>Planned work: ' + esc(workText(work)) + '</span>');
+      if (work && work.done != null && work.total) lines.push(progressBar(work.done / work.total * 100));
+      info.list.forEach(function (signal) {
+        lines.push('<span class="rm-reason rm-tone-' + signal.tone + '"><i data-lucide="' + signal.icon + '"></i>' + esc(signal.text) + '</span>');
+      });
+      var side = work && work.done != null ? work.done + '/' + work.total : (ms.due ? fmtMonth(ms.target_month) : 'TBS');
+      return '<details class="rm-ms" data-ms="' + esc(ms.id) + '"' + (ms.id === focusMsId ? ' open' : '') + '>' +
+        '<summary><i data-lucide="' + icon + '" class="rm-tone-' + (tone || 'muted') + '"></i>' +
+        '<span class="rm-row-title">' + esc(ms.name) + '</span><span class="rm-row-side">' + esc(side) + '</span></summary>' +
+        '<div class="rm-ms-body">' + lines.join('') + '</div></details>';
+    }).join('') : '<div class="rm-empty">No milestones for this capability.</div>';
+
+    var itemsHTML, tabsHTML = '';
+    if (liveState === 'live') {
+      var items = laneItems(lane.id);
+      var buckets = { active: [], 'new': [], done: [], missing: [] };
+      items.forEach(function (item) { buckets[itemGroup(item)].push(item); });
+      var names = [['active', 'Active'], ['new', 'New'], ['done', 'Done'], ['missing', 'Not in ADO']]
+        .filter(function (pair) { return buckets[pair[0]].length; });
+      if (names.length) {
+        tabsHTML = '<div class="segmented" role="group" aria-label="ADO item status" style="--segment-count: ' + names.length + '">' +
+          names.map(function (pair, index) {
+            return '<button type="button" class="segmented-option" data-bucket="' + pair[0] + '" aria-pressed="' + (index ? 'false' : 'true') + '">' +
+              pair[1] + ' ' + buckets[pair[0]].length + '</button>';
+          }).join('') + '</div>';
+        itemsHTML = names.map(function (pair, index) {
+          return '<div class="rm-items" data-bucket="' + pair[0] + '"' + (index ? ' hidden' : '') + '>' +
+            buckets[pair[0]].slice().sort(byPlannedOrder).map(itemRow).join('') + '</div>';
+        }).join('');
+      } else {
+        itemsHTML = '<div class="rm-empty">No ADO items under this capability.</div>';
+      }
+    } else {
+      itemsHTML = '<div class="rm-empty"><i data-lucide="wifi-off"></i> Live ADO items are unavailable' +
+        (liveState === 'loading' ? ' until loading finishes.' : ' outside the desktop app.') + '</div>';
+    }
+
+    return '<div class="rm-detail-head"><div class="rm-detail-section">' +
+        '<h2 class="rm-detail-title" id="rm-detail-title">' + esc(lane.capability) + '</h2>' +
+        '<div class="rm-chip-row"><span class="status-chip status-chip-outlined-accent">' + esc(currentPhase(lane)) + '</span>' +
+        '<span class="status-chip status-chip-outlined-muted">' + esc(features) + '</span></div></div>' +
+        '<button type="button" class="icon-button" id="rm-detail-close" aria-label="Close" data-tooltip="Close"><i data-lucide="x"></i></button>' +
+      '</div><div class="rm-detail-body">' +
+        '<div class="rm-detail-section"><h3 class="rm-detail-label">Progress</h3>' + headStat + '</div>' +
+        '<div class="rm-detail-section"><h3 class="rm-detail-label">Milestones</h3><div>' + msHTML + '</div></div>' +
+        '<div class="rm-detail-section"><div class="rm-items-head"><h3 class="rm-detail-label">ADO items</h3>' + tabsHTML + '</div>' +
+          itemsHTML + '</div>' +
+        '<div class="rm-detail-section"><h3 class="rm-detail-label">Source</h3>' + sourceLink(lane.source) + '</div>' +
+      '</div>';
+  }
+  function openDetail(laneId, msId) {
+    var lane = laneById[laneId];
+    if (!lane) return;
+    var opener = document.activeElement;
+    if (detailState.overlay) closeDetail();
+    var overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    var panel = document.createElement('div');
+    panel.className = 'modal-panel rm-modal';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', 'rm-detail-title');
+    panel.innerHTML = detailHTML(lane, msId);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+    panel.querySelectorAll('.progress-fill[data-width]').forEach(function (fill) {
+      fill.style.width = fill.getAttribute('data-width') + '%';
+    });
+    lucideIn(panel);
+    bindItemTabs(panel);
+    detailState.overlay = overlay;
+    detailState.opener = opener;
+    detailState.onKey = function (event) {
+      if (event.key === 'Escape') { event.stopPropagation(); closeDetail(); }
+    };
+    document.addEventListener('keydown', detailState.onKey, true);
+    overlay.addEventListener('click', function (event) { if (event.target === overlay) closeDetail(); });
+    panel.querySelector('#rm-detail-close').addEventListener('click', closeDetail);
+    void overlay.offsetWidth;
+    overlay.classList.add('visible');
+    var focusTarget = msId ? panel.querySelector('.rm-ms[open] > summary') : null;
+    if (focusTarget) focusTarget.scrollIntoView({ block: 'nearest' });
+    (focusTarget || panel.querySelector('#rm-detail-close')).focus();
+  }
+
+  // Rows in the attention and unscheduled lists open the detail modal for their milestone.
+  document.querySelector('.utility-body').addEventListener('click', function (event) {
+    var more = event.target.closest('button.rm-more');
+    if (more) { toggleMore(more); return; }
+    var row = event.target.closest('button.rm-row[data-lane]');
+    if (row) openDetail(row.getAttribute('data-lane'), row.getAttribute('data-ms'));
+  });
+
+  // --- Live progress --------------------------------------------------------
+  function renderAll() {
+    renderStatus();
+    renderAttention();
+    renderTimeline();
+    renderUnscheduled();
+  }
+  function loadLive() {
+    if (!window.pywebview || !window.pywebview.api || !window.pywebview.api.refresh_roadmap_progress) return;
+    liveState = 'loading';
+    renderStatus();
+    window.pywebview.api.refresh_roadmap_progress().then(function (result) {
+      if (result && result.ok) { live = result; liveState = 'live'; }
+      else { live = { error: (result && result.error) || 'unknown error' }; liveState = 'error'; }
+      renderAll();
+    }).catch(function (err) {
+      live = { error: String(err) };
+      liveState = 'error';
+      renderAll();
+    });
+  }
+
+  if (!window.__roadmapTeardownHooked && window.__router && window.__router.onNavigate) {
+    window.__roadmapTeardownHooked = true;
+    window.__router.onNavigate(function () {
+      if (window.__roadmapCloseDetail) window.__roadmapCloseDetail();
+    }, null);
+  }
+
+  renderKeys();
+  renderGates();
+  renderAll();
+  if (window.pywebview && window.pywebview.api) loadLive();
+  else if (window.isDesktopApp !== true) window.addEventListener('pywebviewready', loadLive, { once: true });
+})();
+</script>

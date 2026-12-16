@@ -296,6 +296,18 @@ class ADOClient:
         })
         return data.get("value", [])
 
+    def query_work_item_ids(self, project, wiql, top=50):
+        """Run a WIQL query and return only the matching work item IDs."""
+        path = f"{project}/_apis/wit/wiql"
+        url = f"{self.base_url}/{path}"
+        params = {"api-version": "7.1", "$top": str(top)}
+        resp = self.session.post(url, params=params, json={"query": wiql})
+        if resp.status_code == 401 and self._can_refresh_token:
+            self._refresh_token(force=True)
+            resp = self.session.post(url, params=params, json={"query": wiql})
+        resp.raise_for_status()
+        return [wi["id"] for wi in resp.json().get("workItems", [])]
+
     def query_work_items_wiql(self, project, wiql, top=50):
         """Run a WIQL query and return full work item details.
 
@@ -307,16 +319,7 @@ class ADOClient:
         Returns:
             List of work item dicts with fields.
         """
-        path = f"{project}/_apis/wit/wiql"
-        url = f"{self.base_url}/{path}"
-        params = {"api-version": "7.1", "$top": str(top)}
-        resp = self.session.post(url, params=params, json={"query": wiql})
-        if resp.status_code == 401 and self._can_refresh_token:
-            self._refresh_token(force=True)
-            resp = self.session.post(url, params=params, json={"query": wiql})
-        resp.raise_for_status()
-        data = resp.json()
-        ids = [wi["id"] for wi in data.get("workItems", [])]
+        ids = self.query_work_item_ids(project, wiql, top=top)
         if not ids:
             return []
         fields = [
