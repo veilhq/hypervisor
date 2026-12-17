@@ -268,6 +268,11 @@ class ADOClient:
         iterations = data.get("value", [])
         return iterations[0] if iterations else None
 
+    def get_team_iterations(self, project, team):
+        """Get every iteration on the team's backlog, past and future."""
+        path = f"{project}/{team}/_apis/work/teamsettings/iterations"
+        return self.get(path).get("value", [])
+
     def get_iteration_work_items(self, project, team, iteration_id):
         """Get work item IDs for an iteration."""
         path = f"{project}/{team}/_apis/work/teamsettings/iterations/{iteration_id}/workitems"

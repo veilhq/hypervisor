@@ -247,6 +247,12 @@
   var userGradientMaps = {};
 
   var GRADIENT_MAPS = {
+    "mono": {
+      name: "Mono",
+      description: "Neutral grey ink - color appears only for state",
+      accent: "#e0e0e0", warm: "#c0c0c0", cool: "#909090", comp: "#ff3333",
+      semantics: { success: "#00ff41", warning: "#ffb000", error: "#ff3333", info: "#00cccc" }
+    },
     "frost2": {
       name: "Frost2",
       description: "Icy blue-white base with a hot crimson punch",
@@ -516,7 +522,7 @@
     savePreference(THEME_MODE_KEY, "custom");
     savePreference(GRADIENT_MAP_KEY, "");
     applySemanticDefaults();
-    var hex = colorPicker ? colorPicker.value : "#00ff41";
+    var hex = colorPicker ? colorPicker.value : "#e0e0e0";
     applyAccent(hex);
   }
 
@@ -588,7 +594,7 @@
       window.paletteMode = PALETTE_MODES[(idx + 1) % PALETTE_MODES.length];
       updateModeButton();
       savePreference(PALETTE_MODE_KEY, paletteMode);
-      applyAccent(colorPicker ? colorPicker.value : "#00ff41");
+      applyAccent(colorPicker ? colorPicker.value : "#e0e0e0");
     });
   }
 
@@ -684,7 +690,7 @@
     titleTarget.addEventListener("mouseenter", function () {
       cycleIdx = 0;
       function tick() {
-        var hex = colorPicker ? colorPicker.value : "#00ff41";
+        var hex = colorPicker ? colorPicker.value : "#e0e0e0";
         var palette = buildPaletteOKLCH(hex, paletteMode);
         var colors = [palette.accent, palette.warm, palette.cool, palette.comp];
         titleIcon.style.color = colors[cycleIdx % colors.length];
@@ -712,7 +718,7 @@
     brand.addEventListener("mouseenter", function () {
       brandIdx = 0;
       function tick() {
-        var hex = colorPicker ? colorPicker.value : "#00ff41";
+        var hex = colorPicker ? colorPicker.value : "#e0e0e0";
         var palette = buildPaletteOKLCH(hex, paletteMode);
         var colors = [palette.accent, palette.warm, palette.cool, palette.comp];
         var c = colors[brandIdx % colors.length];

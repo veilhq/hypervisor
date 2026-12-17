@@ -201,7 +201,7 @@ TOP_BAR = """\
                 </select>
               </div>
               <div class="settings-theme-row" id="theme-custom-row">
-                <input type="color" id="accent-color" class="settings-color-input" value="#00ff41">
+                <input type="color" id="accent-color" class="settings-color-input" value="#e0e0e0">
                 <div class="palette-preview" id="palette-preview">
                   <span class="swatch" data-tooltip="accent"></span>
                   <span class="swatch" data-tooltip="warm"></span>

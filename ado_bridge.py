@@ -171,19 +171,23 @@ def refresh_roadmap_progress():
         project = config["project"]
         edit_base = f"https://dev.azure.com/{config['org']}/{project}/_workitems/edit/"
 
+        # One request for every team iteration: the dates drive plan drift, and the current one is today's.
         iteration = None
+        iteration_dates = {}
         try:
-            current = client.get_current_iteration(project, config["team"])
-            if current:
-                attrs = current.get("attributes", {})
-                iteration = {
-                    "name": current.get("name", ""),
-                    "start": (attrs.get("startDate") or "")[:10],
-                    "end": (attrs.get("finishDate") or "")[:10],
-                }
+            today = datetime.now().strftime("%Y-%m-%d")
+            for it in client.get_team_iterations(project, config["team"]):
+                attrs = it.get("attributes", {})
+                start = (attrs.get("startDate") or "")[:10]
+                end = (attrs.get("finishDate") or "")[:10]
+                if not (start and end):
+                    continue
+                iteration_dates[it.get("name", "")] = (start, end)
+                if start <= today <= end:
+                    iteration = {"name": it.get("name", ""), "start": start, "end": end}
         except Exception as e:
-            logger.warning("Roadmap progress: current iteration fetch failed: %s", e)
-            errors.append(f"Current iteration unavailable: {e}")
+            logger.warning("Roadmap progress: team iteration fetch failed: %s", e)
+            errors.append(f"Iteration dates unavailable: {e}")
 
         feature_ids = sorted({
             int(f) for lane in roadmap.get("lanes", []) for f in lane.get("features") or []
@@ -228,7 +232,7 @@ def refresh_roadmap_progress():
                 "url": f"{edit_base}{wi.get('id')}",
             })
 
-        result = rollup(roadmap, items, roadmap.get("today"))
+        result = rollup(roadmap, items, roadmap.get("today"), iteration_dates)
         logger.info(
             "Roadmap progress: %d ADO items across %d features, %d lanes, %d milestones",
             len(items), len(feature_ids), len(result["lanes"]), len(result["milestones"]),

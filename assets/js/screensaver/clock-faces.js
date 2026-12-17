@@ -160,7 +160,7 @@
     unmount: function (el) { el.classList.remove("clock-face-dots"); el.innerHTML = ""; },
     update: function (el, now) {
       var str = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
-      var accent = window.ssGetAccent ? window.ssGetAccent() : "#00ff41";
+      var accent = window.ssGetAccent ? window.ssGetAccent() : "#e0e0e0";
       var html = "";
       for (var i = 0; i < str.length; i++) {
         var ch = str.charAt(i);

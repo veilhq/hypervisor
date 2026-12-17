@@ -372,6 +372,8 @@ a.rm-item:hover .rm-item-title { color: var(--interactive); }
 .rm-item-title svg { flex: none; width: var(--icon-sm); height: var(--icon-sm); color: var(--error); }
 .rm-item-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rm-item-pts, .rm-item-sprint { white-space: nowrap; text-align: right; }
+.rm-item-sprint.rm-tone-warn { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-1); }
+.rm-item-sprint svg { flex: none; width: var(--icon-sm); height: var(--icon-sm); }
 </style>
 
 <p class="utility-intro">
@@ -967,8 +969,10 @@ a.rm-item:hover .rm-item-title { color: var(--interactive); }
       '<span class="rm-item-title">' + (isBug ? '<i data-lucide="bug" aria-label="Bug"></i>' : '') +
       '<span class="rm-item-text">' + esc(item.title) + '</span></span>' +
       '<span class="rm-item-pts">' + (hasPoints ? esc(item.points + ' pts') : '') + '</span>' +
-      '<span class="rm-item-sprint">' + esc(item.iteration || '') + '</span>';
-    var tip = ' data-tooltip="' + esc(item.title) + '"';
+      (item.drift
+        ? '<span class="rm-item-sprint rm-tone-warn"><i data-lucide="calendar-x" aria-label="Off plan"></i>' + esc(item.iteration || '') + '</span>'
+        : '<span class="rm-item-sprint">' + esc(item.iteration || '') + '</span>');
+    var tip = ' data-tooltip="' + esc(item.title + (item.drift ? ' - plan: ' + item.planned + ', board: ' + item.iteration : '')) + '"';
     if (item.in_ado && item.url) return '<a class="rm-item" href="' + esc(item.url) + '"' + tip + '>' + inner + '</a>';
     return '<div class="rm-item"' + tip + '>' + inner + '</div>';
   }

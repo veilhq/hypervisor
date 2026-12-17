@@ -179,7 +179,7 @@
     if (accentHex) {
       if (cp) cp.value = accentHex;
     } else {
-      accentHex = (cp && cp.value) || "#00ff41";
+      accentHex = (cp && cp.value) || "#e0e0e0";
     }
 
     // Inject user gradient maps into theme module BEFORE applying preset
@@ -189,8 +189,9 @@
     }
 
     // Apply gradient map preset or custom accent
-    var loadedThemeMode = data["hypervisor-theme-mode"];
-    var loadedGradientMap = data["hypervisor-gradient-map"];
+    // A theme never set resolves to the mono preset; a saved accent alone stays custom.
+    var loadedThemeMode = data["hypervisor-theme-mode"] || (data["hypervisor-accent"] ? "custom" : "preset");
+    var loadedGradientMap = data["hypervisor-gradient-map"] || (loadedThemeMode === "preset" ? "mono" : "");
     if (loadedThemeMode === "preset" && loadedGradientMap && typeof applyGradientMap === "function") {
       applyGradientMap(loadedGradientMap);
     } else {

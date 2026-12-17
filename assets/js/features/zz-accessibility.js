@@ -28,7 +28,7 @@
     // (applyAccent sets inline style vars which override CSS class rules)
     if (document.documentElement.classList.contains("a11y-bw-theme")) {
       var colorPicker = document.getElementById("accent-color");
-      var hex = colorPicker ? colorPicker.value : "#00ff41";
+      var hex = colorPicker ? colorPicker.value : "#e0e0e0";
       if (typeof applyAccent === "function") applyAccent(hex);
     }
 
@@ -94,7 +94,7 @@
           if (this.checked) {
             // Toggling ON - applyAccent will force blue palette
             var colorPicker = document.getElementById("accent-color");
-            var hex = colorPicker ? colorPicker.value : "#00ff41";
+            var hex = colorPicker ? colorPicker.value : "#e0e0e0";
             if (typeof applyAccent === "function") applyAccent(hex);
           } else {
             // Toggling OFF - restore correct theme state
@@ -104,7 +104,7 @@
               applyGradientMap(gradientMap);
             } else {
               var colorPicker = document.getElementById("accent-color");
-              var hex = colorPicker ? colorPicker.value : "#00ff41";
+              var hex = colorPicker ? colorPicker.value : "#e0e0e0";
               if (typeof applyAccent === "function") applyAccent(hex);
             }
           }

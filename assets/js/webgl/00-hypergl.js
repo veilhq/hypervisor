@@ -93,13 +93,13 @@
       // --- Read accent and palette from CSS ---
       function readAccent() {
         var style = getComputedStyle(document.documentElement);
-        return style.getPropertyValue('--accent').trim() || '#00ff41';
+        return style.getPropertyValue('--accent').trim() || '#e0e0e0';
       }
 
       function readPalette() {
         var style = getComputedStyle(document.documentElement);
         return [
-          style.getPropertyValue('--accent').trim() || '#00ff41',
+          style.getPropertyValue('--accent').trim() || '#e0e0e0',
           style.getPropertyValue('--warm').trim() || '#ff6600',
           style.getPropertyValue('--cool').trim() || '#00cccc',
           style.getPropertyValue('--comp').trim() || '#cc00cc'

@@ -127,6 +127,43 @@ class RollupTest(unittest.TestCase):
         self.assertEqual(self.result["milestones"]["sso-x"],
                          {"planned_done": 0, "planned_total": 0, "percent": None})
 
+    def test_drift_flags_open_items_outside_planned_sprint(self):
+        roadmap = {
+            "lanes": [{"id": "sso", "features": [7377]}],
+            "milestones": [],
+            "plan_stories": [
+                {"ado_id": 1, "lane": "sso", "sprint": "Sprint 26", "sprint_start": "2027-01-04", "sprint_end": "2027-01-15"},
+                {"ado_id": 2, "lane": "sso", "sprint": "Sprint 26", "sprint_start": "2027-01-04", "sprint_end": "2027-01-15"},
+                {"ado_id": 3, "lane": "sso", "sprint": "Sprint 26", "sprint_start": "2027-01-04", "sprint_end": "2027-01-15"},
+                {"ado_id": 4, "lane": "sso", "sprint": "", "sprint_start": None, "sprint_end": None},
+                {"ado_id": 5, "lane": "sso", "sprint": "", "sprint_start": None, "sprint_end": None},
+            ],
+        }
+        dates = {"2027-01": ("2027-01-04", "2027-01-15"), "2027-04": ("2027-02-15", "2027-02-26"),
+                 "2027-08": ("2027-04-12", "2027-04-23")}
+        items = [
+            {"id": 1, "state": "New", "iteration": "2027-01", "parent": 7377},
+            {"id": 2, "state": "New", "iteration": "2027-04", "parent": 7377},
+            {"id": 3, "state": "Closed", "iteration": "2027-04", "parent": 7377},
+            {"id": 4, "state": "New", "iteration": "2027-01", "parent": 7377},
+            {"id": 5, "state": "New", "iteration": "2027-08", "parent": 7377},
+            {"id": 6, "state": "New", "iteration": "2027-04", "parent": 7377},
+        ]
+        rows = {i["id"]: i for i in rollup(roadmap, items, None, dates)["items"]["sso"]}
+        # Matching sprint, closed items, unplanned items and later-stays-later do not drift.
+        self.assertFalse(rows[1]["drift"])
+        self.assertTrue(rows[2]["drift"])
+        self.assertFalse(rows[3]["drift"])
+        self.assertTrue(rows[4]["drift"])
+        self.assertFalse(rows[5]["drift"])
+        self.assertFalse(rows[6]["drift"])
+        self.assertEqual(rows[2]["planned"], "Sprint 26")
+        self.assertEqual(rows[4]["planned"], "April or later")
+        self.assertEqual(rows[6]["planned"], "")
+
+    def test_drift_is_off_without_iteration_dates(self):
+        self.assertFalse(any(i.get("drift") for i in self.result["items"]["sso"]))
+
     def test_empty_inputs(self):
         result = rollup({}, [], None)
         self.assertEqual(result, {"lanes": {}, "milestones": {}, "items": {}})
